@@ -8,9 +8,11 @@ environment:
   sdk: ^3.8.1
 
 dependencies:
+  archive: ^4.7.1
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
+  dropdown_button2: ^3.1.0
   provider: ^6.1.5+1
   google_fonts: ^6.3.2
   http: ^1.6.0
@@ -21,6 +23,8 @@ dependencies:
   flutter_svg: ^2.0.16
   cached_network_image: ^3.4.1
   image_picker: ^1.1.2
+  path_provider: ^2.1.5
+  file_selector: ^1.0.3
 
 dev_dependencies:
   flutter_test:
@@ -33,6 +37,7 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/toolchain/arduino_local_compiler.py
 
 
   # fonts:

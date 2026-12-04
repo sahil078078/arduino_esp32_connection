@@ -47,10 +47,9 @@ class CustomRichText extends StatelessWidget {
   });
 
   TextStyle get _style => AppTextStyle.regular.copyWith(
-        fontSize: 13.5,
-        color: Constants.instance.black,
-        height: 1.01,
-      );
+    fontSize: 13.5,
+    color: Constants.instance.black,
+  );
 
   TextStyle get _masterStyle => style ?? _style;
 
@@ -72,9 +71,12 @@ class CustomRichText extends StatelessWidget {
               SizedBox(width: prefix != null ? prefixDistance : 0),
               Flexible(
                 child: RichText(
+                  textScaler: MediaQuery.textScalerOf(context),
                   maxLines: maxLines,
                   textAlign: textAlign,
-                  overflow: TextOverflow.visible,
+                  overflow: maxLines == null
+                      ? TextOverflow.clip
+                      : TextOverflow.ellipsis,
                   text: TextSpan(
                     style: _masterStyle,
                     children: <InlineSpan>[

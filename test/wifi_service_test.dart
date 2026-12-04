@@ -1,4 +1,4 @@
-import 'package:arduino_control_app/services/wifi_service.dart';
+import 'package:arduino_control_app/src/services/wifi_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

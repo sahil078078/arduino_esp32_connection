@@ -64,17 +64,20 @@ class CustomFormField extends StatelessWidget {
     this.enabled,
   });
 
-  OutlineInputBorder _border({Color color = const Color(0xff6B7280), double width = 1.0}) {
+  OutlineInputBorder _border({
+    Color color = const Color(0xff6B7280),
+    double width = 1.0,
+  }) {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(6.0),
-      borderSide: BorderSide(
-        color: color,
-        width: width,
-      ),
+      borderSide: BorderSide(color: color, width: width),
     );
   }
 
-  InputBorder _underlineBorder({Color color = const Color(0xff6B7280), double width = 1.0}) => const UnderlineInputBorder();
+  InputBorder _underlineBorder({
+    Color color = const Color(0xff6B7280),
+    double width = 1.0,
+  }) => const UnderlineInputBorder();
 
   @override
   Widget build(BuildContext context) {
@@ -88,14 +91,14 @@ class CustomFormField extends StatelessWidget {
             child: CustomRichText(
               text1: "$label",
               text2: isRequiredMark ? "*" : null,
-              style: titleStyle ??
+              style:
+                  titleStyle ??
                   AppTextStyle.medium.copyWith(
                     fontSize: 13,
                     color: Constants.instance.black,
                   ),
               style2: AppTextStyle.medium.copyWith(
                 fontSize: 15,
-                height: 0.5,
                 color: Constants.instance.red,
               ),
             ),
@@ -118,36 +121,68 @@ class CustomFormField extends StatelessWidget {
           onFieldSubmitted: onSubmit,
           obscureText: obscureText,
           onChanged: onChanged,
-          style: style ?? AppTextStyle.medium.copyWith(fontSize: 13, color: Constants.instance.primary),
+          style:
+              style ??
+              AppTextStyle.medium.copyWith(
+                fontSize: 13,
+                color: Constants.instance.primary,
+              ),
           decoration: InputDecoration(
             fillColor: fillColor,
             filled: fillColor != null,
             prefixIcon: prefix,
             suffixIcon: suffix == null ? null : Center(child: suffix),
-            suffixIconConstraints: const BoxConstraints(maxWidth: 40, maxHeight: 40),
+            suffixIconConstraints: const BoxConstraints(
+              maxWidth: 40,
+              maxHeight: 40,
+            ),
             prefixIconColor: Constants.instance.primary,
             counterText: "",
-            contentPadding: contentPadding ?? const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+            contentPadding:
+                contentPadding ??
+                const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
             isDense: true,
-            constraints: constraints ?? const BoxConstraints(maxHeight: 300, minHeight: 40),
+            constraints:
+                constraints ??
+                const BoxConstraints(maxHeight: 300, minHeight: 40),
             hintText: hintText,
             hintMaxLines: 1,
-            hintStyle: AppTextStyle.regular.copyWith(color: Constants.instance.greyShade700, fontSize: 12),
+            hintStyle: AppTextStyle.regular.copyWith(
+              color: Constants.instance.greyShade700,
+              fontSize: 12,
+            ),
             border: isUnderlineBorder
-                ? _underlineBorder(width: 0.75, color: Constants.instance.greyShade500)
+                ? _underlineBorder(
+                    width: 0.75,
+                    color: Constants.instance.greyShade500,
+                  )
                 : _border(width: 0.75, color: Constants.instance.greyShade500),
-            focusedBorder: isUnderlineBorder ? _underlineBorder(color: borderColor, width: 1) : _border(color: borderColor, width: 1),
+            focusedBorder: isUnderlineBorder
+                ? _underlineBorder(color: borderColor, width: 1)
+                : _border(color: borderColor, width: 1),
             disabledBorder: isUnderlineBorder
-                ? _underlineBorder(width: 0.5, color: Constants.instance.greyShade300)
+                ? _underlineBorder(
+                    width: 0.5,
+                    color: Constants.instance.greyShade300,
+                  )
                 : _border(width: 0.5, color: Constants.instance.greyShade300),
             enabledBorder: isUnderlineBorder
-                ? _underlineBorder(width: 0.75, color: Constants.instance.greyShade500)
+                ? _underlineBorder(
+                    width: 0.75,
+                    color: Constants.instance.greyShade500,
+                  )
                 : _border(width: 0.75, color: Constants.instance.greyShade500),
-            errorBorder: isUnderlineBorder ? _underlineBorder(width: 0.45, color: Constants.instance.red) : _border(width: 0.45, color: Constants.instance.red),
-            focusedErrorBorder:
-                isUnderlineBorder ? _underlineBorder(width: 0.75, color: Constants.instance.red) : _border(width: 0.75, color: Constants.instance.red),
-            errorMaxLines: 1,
-            errorStyle: AppTextStyle.light.copyWith(fontSize: 12, color: Constants.instance.red),
+            errorBorder: isUnderlineBorder
+                ? _underlineBorder(width: 0.45, color: Constants.instance.red)
+                : _border(width: 0.45, color: Constants.instance.red),
+            focusedErrorBorder: isUnderlineBorder
+                ? _underlineBorder(width: 0.75, color: Constants.instance.red)
+                : _border(width: 0.75, color: Constants.instance.red),
+            errorMaxLines: 3,
+            errorStyle: AppTextStyle.light.copyWith(
+              fontSize: 12,
+              color: Constants.instance.red,
+            ),
           ),
         ),
       ],
