@@ -80,10 +80,13 @@ class _MainScreenState extends State<MainScreen> {
           children: [
             Container(
               width: 220,
-              decoration: const BoxDecoration(
-                color: AppColors.cardBackground,
+              decoration: BoxDecoration(
+                color: AppColors.of(context).cardBackground,
                 border: Border(
-                  right: BorderSide(color: AppColors.border, width: 1),
+                  right: BorderSide(
+                    color: AppColors.of(context).border,
+                    width: 1,
+                  ),
                 ),
               ),
               child: Column(
@@ -98,7 +101,7 @@ class _MainScreenState extends State<MainScreen> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: AppColors.lightOrange,
+                            color: AppColors.of(context).lightOrange,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Icon(
@@ -108,7 +111,7 @@ class _MainScreenState extends State<MainScreen> {
                           ),
                         ),
                         const SizedBox(width: 12),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -117,7 +120,7 @@ class _MainScreenState extends State<MainScreen> {
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.primaryText,
+                                  color: AppColors.of(context).primaryText,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -125,7 +128,7 @@ class _MainScreenState extends State<MainScreen> {
                                 'Hardware Control',
                                 style: TextStyle(
                                   fontSize: 11,
-                                  color: AppColors.secondaryText,
+                                  color: AppColors.of(context).secondaryText,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -135,7 +138,7 @@ class _MainScreenState extends State<MainScreen> {
                       ],
                     ),
                   ),
-                  const Divider(color: AppColors.border, height: 1),
+                  Divider(color: AppColors.of(context).border, height: 1),
                   const SizedBox(height: 8),
                   Expanded(
                     child: ListView.builder(
@@ -160,7 +163,7 @@ class _MainScreenState extends State<MainScreen> {
                               ),
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? AppColors.lightOrange
+                                    ? AppColors.of(context).lightOrange
                                     : Colors.transparent,
                                 borderRadius: BorderRadius.circular(10),
                               ),
@@ -171,7 +174,7 @@ class _MainScreenState extends State<MainScreen> {
                                     size: 20,
                                     color: isSelected
                                         ? AppColors.primaryOrange
-                                        : AppColors.secondaryText,
+                                        : AppColors.of(context).secondaryText,
                                   ),
                                   const SizedBox(width: 12),
                                   Text(
@@ -183,7 +186,7 @@ class _MainScreenState extends State<MainScreen> {
                                           : FontWeight.w500,
                                       color: isSelected
                                           ? AppColors.primaryOrange
-                                          : AppColors.primaryText,
+                                          : AppColors.of(context).primaryText,
                                     ),
                                   ),
                                 ],
@@ -211,18 +214,21 @@ class _MainScreenState extends State<MainScreen> {
       bottomNavigationBar: writingCode
           ? null
           : Container(
-              decoration: const BoxDecoration(
-                color: AppColors.cardBackground,
+              decoration: BoxDecoration(
+                color: AppColors.of(context).cardBackground,
                 border: Border(
-                  top: BorderSide(color: AppColors.border, width: 1),
+                  top: BorderSide(
+                    color: AppColors.of(context).border,
+                    width: 1,
+                  ),
                 ),
               ),
               child: BottomNavigationBar(
                 currentIndex: _currentIndex,
                 onTap: _navigateToTab,
-                backgroundColor: AppColors.cardBackground,
+                backgroundColor: AppColors.of(context).cardBackground,
                 selectedItemColor: AppColors.primaryOrange,
-                unselectedItemColor: AppColors.secondaryText,
+                unselectedItemColor: AppColors.of(context).secondaryText,
                 selectedFontSize: 12,
                 unselectedFontSize: 12,
                 type: BottomNavigationBarType.fixed,

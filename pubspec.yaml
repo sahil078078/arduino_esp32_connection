@@ -38,6 +38,7 @@ flutter:
   assets:
     - assets/images/
     - assets/toolchain/arduino_local_compiler.py
+    - assets/toolchain/boards.json
 
 
   # fonts:

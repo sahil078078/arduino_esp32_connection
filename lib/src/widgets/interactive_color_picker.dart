@@ -85,8 +85,12 @@ class _InteractiveColorPickerState extends State<InteractiveColorPicker> {
   }
 
   void _notifyColor() {
-    final newColor =
-        HSVColor.fromAHSV(1.0, _hue, _saturation, _value).toColor();
+    final newColor = HSVColor.fromAHSV(
+      1.0,
+      _hue,
+      _saturation,
+      _value,
+    ).toColor();
     widget.onColorChanged(newColor);
     _updateHexController();
   }
@@ -116,8 +120,12 @@ class _InteractiveColorPickerState extends State<InteractiveColorPicker> {
 
   @override
   Widget build(BuildContext context) {
-    final activeColor =
-        HSVColor.fromAHSV(1.0, _hue, _saturation, _value).toColor();
+    final activeColor = HSVColor.fromAHSV(
+      1.0,
+      _hue,
+      _saturation,
+      _value,
+    ).toColor();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -130,10 +138,12 @@ class _InteractiveColorPickerState extends State<InteractiveColorPicker> {
 
             return GestureDetector(
               onPanDown: widget.enabled
-                  ? (details) => _handle2DPan(details.localPosition, boxWidth, boxHeight)
+                  ? (details) =>
+                        _handle2DPan(details.localPosition, boxWidth, boxHeight)
                   : null,
               onPanUpdate: widget.enabled
-                  ? (details) => _handle2DPan(details.localPosition, boxWidth, boxHeight)
+                  ? (details) =>
+                        _handle2DPan(details.localPosition, boxWidth, boxHeight)
                   : null,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
@@ -167,8 +177,14 @@ class _InteractiveColorPickerState extends State<InteractiveColorPicker> {
                       ),
                       // Current Position Pointer Thumb
                       Positioned(
-                        left: (_saturation * boxWidth - 10).clamp(0.0, boxWidth - 20),
-                        top: ((1.0 - _value) * boxHeight - 10).clamp(0.0, boxHeight - 20),
+                        left: (_saturation * boxWidth - 10).clamp(
+                          0.0,
+                          boxWidth - 20,
+                        ),
+                        top: ((1.0 - _value) * boxHeight - 10).clamp(
+                          0.0,
+                          boxHeight - 20,
+                        ),
                         child: Container(
                           width: 20,
                           height: 20,
@@ -204,10 +220,12 @@ class _InteractiveColorPickerState extends State<InteractiveColorPicker> {
 
             return GestureDetector(
               onPanDown: widget.enabled
-                  ? (details) => _handleHuePan(details.localPosition.dx, sliderWidth)
+                  ? (details) =>
+                        _handleHuePan(details.localPosition.dx, sliderWidth)
                   : null,
               onPanUpdate: widget.enabled
-                  ? (details) => _handleHuePan(details.localPosition.dx, sliderWidth)
+                  ? (details) =>
+                        _handleHuePan(details.localPosition.dx, sliderWidth)
                   : null,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
@@ -231,7 +249,10 @@ class _InteractiveColorPickerState extends State<InteractiveColorPicker> {
                     children: [
                       // Hue Thumb Indicator
                       Positioned(
-                        left: ((_hue / 360.0) * sliderWidth - 8).clamp(0.0, sliderWidth - 16),
+                        left: ((_hue / 360.0) * sliderWidth - 8).clamp(
+                          0.0,
+                          sliderWidth - 16,
+                        ),
                         top: 2,
                         child: Container(
                           width: 16,
@@ -239,7 +260,10 @@ class _InteractiveColorPickerState extends State<InteractiveColorPicker> {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(4),
-                            border: Border.all(color: Colors.black.withAlpha(100), width: 1.5),
+                            border: Border.all(
+                              color: Colors.black.withAlpha(100),
+                              width: 1.5,
+                            ),
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.black.withAlpha(80),
@@ -266,24 +290,27 @@ class _InteractiveColorPickerState extends State<InteractiveColorPicker> {
               child: Container(
                 height: 40,
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceMuted,
+                  color: AppColors.of(context).surfaceMuted,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: AppColors.of(context).border),
                 ),
                 child: TextField(
                   controller: _hexController,
                   enabled: widget.enabled,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'monospace',
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primaryText,
+                    color: AppColors.of(context).primaryText,
                   ),
                   decoration: const InputDecoration(
                     hintText: '#RRGGBB',
                     border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 10,
+                    ),
                     isDense: true,
                   ),
                   onSubmitted: _onHexSubmitted,
@@ -314,12 +341,12 @@ class _InteractiveColorPickerState extends State<InteractiveColorPicker> {
         const SizedBox(height: 14),
 
         // 4. Vibrant Palette Swatches Grid
-        const Text(
+        Text(
           'Preset Palette',
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
-            color: AppColors.primaryText,
+            color: AppColors.of(context).primaryText,
           ),
         ),
         const SizedBox(height: 8),
@@ -338,7 +365,9 @@ class _InteractiveColorPickerState extends State<InteractiveColorPicker> {
                   color: swatch,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: isSelected ? Colors.black : Colors.black.withAlpha(40),
+                    color: isSelected
+                        ? Colors.black
+                        : Colors.black.withAlpha(40),
                     width: isSelected ? 2.5 : 1,
                   ),
                   boxShadow: isSelected
@@ -355,7 +384,9 @@ class _InteractiveColorPickerState extends State<InteractiveColorPicker> {
                     ? Icon(
                         Icons.check_rounded,
                         size: 16,
-                        color: swatch.computeLuminance() > 0.5 ? Colors.black : Colors.white,
+                        color: swatch.computeLuminance() > 0.5
+                            ? Colors.black
+                            : Colors.white,
                       )
                     : null,
               ),

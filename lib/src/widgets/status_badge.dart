@@ -22,19 +22,19 @@ class StatusBadge extends StatelessWidget {
 
     if (isConnecting) {
       text = 'CONNECTING';
-      dotColor = AppColors.warningAmber;
-      bgColor = AppColors.lightOrange;
-      textColor = AppColors.warningAmber;
+      dotColor = AppColors.of(context).warningAmber;
+      bgColor = AppColors.of(context).lightOrange;
+      textColor = AppColors.of(context).warningAmber;
     } else if (isConnected) {
       text = label ?? 'BT CONNECTED';
       dotColor = AppColors.primaryOrange;
-      bgColor = AppColors.lightOrange;
+      bgColor = AppColors.of(context).lightOrange;
       textColor = AppColors.primaryOrange;
     } else {
       text = label ?? 'OFFLINE';
-      dotColor = AppColors.secondaryText;
-      bgColor = AppColors.surfaceMuted;
-      textColor = AppColors.secondaryText;
+      dotColor = AppColors.of(context).secondaryText;
+      bgColor = AppColors.of(context).surfaceMuted;
+      textColor = AppColors.of(context).secondaryText;
     }
 
     return Container(
@@ -45,7 +45,7 @@ class StatusBadge extends StatelessWidget {
         border: Border.all(
           color: isConnected
               ? AppColors.primaryOrange.withAlpha(50)
-              : AppColors.border,
+              : AppColors.of(context).border,
           width: 1,
         ),
       ),
@@ -53,12 +53,12 @@ class StatusBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (isConnecting)
-            const SizedBox(
+            SizedBox(
               width: 8,
               height: 8,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: AppColors.warningAmber,
+                color: AppColors.of(context).warningAmber,
               ),
             )
           else

@@ -11,13 +11,13 @@ class Esp32WebViewerSheet extends StatefulWidget {
   final String ip;
   final int port;
 
-  const Esp32WebViewerSheet({
-    super.key,
-    required this.ip,
-    required this.port,
-  });
+  const Esp32WebViewerSheet({super.key, required this.ip, required this.port});
 
-  static Future<void> show(BuildContext context, {required String ip, required int port}) {
+  static Future<void> show(
+    BuildContext context, {
+    required String ip,
+    required int port,
+  }) {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -49,10 +49,7 @@ class _Esp32WebViewerSheetState extends State<Esp32WebViewerSheet> {
   Future<void> _launchInAppBrowser() async {
     final uri = Uri.parse(_baseUrl);
     try {
-      final launched = await launchUrl(
-        uri,
-        mode: LaunchMode.inAppWebView,
-      );
+      final launched = await launchUrl(uri, mode: LaunchMode.inAppWebView);
       if (!launched) {
         // Fallback to external application
         await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -107,9 +104,15 @@ class _Esp32WebViewerSheetState extends State<Esp32WebViewerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
+    final (statusBackground, statusText) = switch (_statusCode) {
+      200 => (palette.lightGreen, palette.successGreen),
+      null when !_isLoading => (palette.lightRed, palette.errorRed),
+      _ => (palette.lightOrange, palette.warningAmber),
+    };
     return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.cardBackground,
+      decoration: BoxDecoration(
+        color: AppColors.of(context).cardBackground,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       padding: EdgeInsets.only(
@@ -131,7 +134,7 @@ class _Esp32WebViewerSheetState extends State<Esp32WebViewerSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.border,
+                color: AppColors.of(context).border,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -148,7 +151,7 @@ class _Esp32WebViewerSheetState extends State<Esp32WebViewerSheet> {
                     Container(
                       padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
-                        color: AppColors.lightOrange,
+                        color: AppColors.of(context).lightOrange,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Icon(
@@ -162,21 +165,21 @@ class _Esp32WebViewerSheetState extends State<Esp32WebViewerSheet> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'ESP32 Web Server',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.primaryText,
+                              color: AppColors.of(context).primaryText,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
                           Text(
                             '$_baseUrl$_activeEndpoint',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontFamily: 'monospace',
-                              color: AppColors.secondaryText,
+                              color: AppColors.of(context).secondaryText,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -192,7 +195,7 @@ class _Esp32WebViewerSheetState extends State<Esp32WebViewerSheet> {
           ),
 
           const SizedBox(height: 12),
-          const Divider(color: AppColors.border, height: 1),
+          Divider(color: AppColors.of(context).border, height: 1),
           const SizedBox(height: 12),
 
           // Primary Actions Row: In-App Browser & External Browser
@@ -231,7 +234,7 @@ class _Esp32WebViewerSheetState extends State<Esp32WebViewerSheet> {
                     color: AppColors.primaryOrange,
                     size: 16,
                   ),
-                  bgColor: AppColors.lightOrange.withAlpha(120),
+                  bgColor: AppColors.of(context).lightOrange.withAlpha(120),
                   borderColor: AppColors.primaryOrange,
                   borderWidth: 1,
                   radius: 10,
@@ -271,13 +274,12 @@ class _Esp32WebViewerSheetState extends State<Esp32WebViewerSheet> {
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
-                      color: _statusCode == 200
-                          ? const Color(0xFFDCFCE7)
-                          : (_statusCode != null
-                              ? const Color(0xFFFEF3C7)
-                              : const Color(0xFFFEE2E2)),
+                      color: statusBackground,
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
@@ -287,11 +289,7 @@ class _Esp32WebViewerSheetState extends State<Esp32WebViewerSheet> {
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: _statusCode == 200
-                            ? const Color(0xFF15803D)
-                            : (_statusCode != null
-                                ? const Color(0xFFB45309)
-                                : const Color(0xFFB91C1C)),
+                        color: statusText,
                       ),
                     ),
                   ),
@@ -299,10 +297,10 @@ class _Esp32WebViewerSheetState extends State<Esp32WebViewerSheet> {
                     const SizedBox(width: 8),
                     Text(
                       '$_latencyMs ms',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.secondaryText,
+                        color: AppColors.of(context).secondaryText,
                       ),
                     ),
                   ],
@@ -313,10 +311,17 @@ class _Esp32WebViewerSheetState extends State<Esp32WebViewerSheet> {
                   onTap: _copyToClipboard,
                   borderRadius: BorderRadius.circular(6),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     child: Row(
                       children: const [
-                        Icon(Icons.copy_rounded, size: 14, color: AppColors.primaryOrange),
+                        Icon(
+                          Icons.copy_rounded,
+                          size: 14,
+                          color: AppColors.primaryOrange,
+                        ),
                         SizedBox(width: 4),
                         Text(
                           'Copy HTML',
@@ -353,44 +358,44 @@ class _Esp32WebViewerSheetState extends State<Esp32WebViewerSheet> {
                       ),
                     )
                   : (_errorMessage != null
-                      ? Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.error_outline_rounded,
-                                  color: Color(0xFFF87171),
-                                  size: 32,
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  _errorMessage!,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontFamily: 'monospace',
-                                    color: Color(0xFFFCA5A5),
+                        ? Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.error_outline_rounded,
+                                    color: Color(0xFFF87171),
+                                    size: 32,
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    _errorMessage!,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontFamily: 'monospace',
+                                      color: Color(0xFFFCA5A5),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        )
-                      : SingleChildScrollView(
-                          child: SelectableText(
-                            _htmlContent?.isNotEmpty == true
-                                ? _htmlContent!
-                                : '<!-- Empty Response Received from ESP32 Server -->',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontFamily: 'monospace',
-                              color: Color(0xFFF8FAFC),
-                              height: 1.45,
+                          )
+                        : SingleChildScrollView(
+                            child: SelectableText(
+                              _htmlContent?.isNotEmpty == true
+                                  ? _htmlContent!
+                                  : '<!-- Empty Response Received from ESP32 Server -->',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontFamily: 'monospace',
+                                color: Color(0xFFF8FAFC),
+                                height: 1.45,
+                              ),
                             ),
-                          ),
-                        )),
+                          )),
             ),
           ),
         ],
@@ -406,14 +411,18 @@ class _Esp32WebViewerSheetState extends State<Esp32WebViewerSheet> {
       child: ChoiceChip(
         label: Text(label),
         selected: isSelected,
-        selectedColor: AppColors.lightOrange,
+        selectedColor: AppColors.of(context).lightOrange,
         labelStyle: TextStyle(
           fontSize: 11,
           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-          color: isSelected ? AppColors.primaryOrange : AppColors.primaryText,
+          color: isSelected
+              ? AppColors.primaryOrange
+              : AppColors.of(context).primaryText,
         ),
         side: BorderSide(
-          color: isSelected ? AppColors.primaryOrange : AppColors.border,
+          color: isSelected
+              ? AppColors.primaryOrange
+              : AppColors.of(context).border,
         ),
         onSelected: (sel) {
           if (sel) _fetchEndpoint(path);

@@ -88,11 +88,14 @@ class _SplashScreenState extends State<SplashScreen>
 
     return Scaffold(
       body: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.cardBackground, AppColors.subtleOrange],
+            colors: [
+              AppColors.of(context).cardBackground,
+              AppColors.of(context).subtleOrange,
+            ],
           ),
         ),
         child: SafeArea(
@@ -228,7 +231,7 @@ class _HardwareImage extends StatelessWidget {
         constraints: BoxConstraints(maxHeight: maxHeight),
         child: Container(
           decoration: BoxDecoration(
-            color: AppColors.lightOrange,
+            color: AppColors.of(context).lightOrange,
             borderRadius: BorderRadius.circular(22),
             boxShadow: const [
               BoxShadow(
@@ -277,8 +280,8 @@ class _FlutterHardwarePreview extends StatelessWidget {
       final reading = reduceMotion || progress.value >= .62 ? 25 : 24;
       return DecoratedBox(
         decoration: BoxDecoration(
-          color: AppColors.cardBackground,
-          border: Border.all(color: AppColors.border),
+          color: AppColors.of(context).cardBackground,
+          border: Border.all(color: AppColors.of(context).border),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Padding(
@@ -338,7 +341,7 @@ class _SplashIntroduction extends StatelessWidget {
             fontSize: 31,
             height: 1.12,
             letterSpacing: -.9,
-            color: AppColors.primaryText,
+            color: AppColors.of(context).primaryText,
           ),
         ),
         const SizedBox(height: 8),
@@ -347,7 +350,7 @@ class _SplashIntroduction extends StatelessWidget {
           textAlign: TextAlign.center,
           style: AppTextStyle.regular.copyWith(
             fontSize: 13,
-            color: AppColors.secondaryText,
+            color: AppColors.of(context).secondaryText,
           ),
         ),
         const SizedBox(height: 22),
@@ -365,7 +368,7 @@ class _SplashIntroduction extends StatelessWidget {
           textAlign: TextAlign.center,
           style: AppTextStyle.medium.copyWith(
             fontSize: 11,
-            color: AppColors.secondaryText,
+            color: AppColors.of(context).secondaryText,
           ),
         ),
       ],

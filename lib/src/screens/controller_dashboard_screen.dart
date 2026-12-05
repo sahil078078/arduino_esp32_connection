@@ -25,18 +25,19 @@ class ControllerDashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<BluetoothProvider>(
       builder: (context, bt, child) {
+        final palette = AppColors.of(context);
         return Scaffold(
-          backgroundColor: AppColors.appBackground,
+          backgroundColor: AppColors.of(context).appBackground,
           appBar: AppBar(
-            backgroundColor: AppColors.cardBackground,
+            backgroundColor: AppColors.of(context).cardBackground,
             elevation: 0,
             scrolledUnderElevation: 1,
             surfaceTintColor: Colors.transparent,
-            bottom: const PreferredSize(
+            bottom: PreferredSize(
               preferredSize: Size.fromHeight(1),
-              child: Divider(color: AppColors.border, height: 1),
+              child: Divider(color: AppColors.of(context).border, height: 1),
             ),
-            title: const Row(
+            title: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
@@ -52,7 +53,7 @@ class ControllerDashboardScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primaryText,
+                      color: AppColors.of(context).primaryText,
                       letterSpacing: -0.2,
                     ),
                   ),
@@ -104,18 +105,18 @@ class ControllerDashboardScreen extends StatelessWidget {
                     vertical: 12,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0FDF4),
+                    color: palette.lightGreen,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: const Color(0xFF22C55E).withAlpha(90),
+                      color: palette.successGreen.withAlpha(90),
                       width: 1,
                     ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.public_rounded,
-                        color: Color(0xFF16A34A),
+                        color: palette.successGreen,
                         size: 22,
                       ),
                       const SizedBox(width: 10),
@@ -123,20 +124,20 @@ class ControllerDashboardScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'ESP32 Web Server Active',
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF15803D),
+                                color: palette.successGreen,
                               ),
                             ),
                             Text(
                               'http://${bt.wifiIp}:${bt.wifiPort}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontFamily: 'monospace',
-                                color: AppColors.secondaryText,
+                                color: AppColors.of(context).secondaryText,
                               ),
                             ),
                           ],
@@ -149,20 +150,20 @@ class ControllerDashboardScreen extends StatelessWidget {
                           port: bt.wifiPort,
                         ),
                         text: 'Open Web',
-                        prefix: const Icon(
+                        prefix: Icon(
                           Icons.open_in_browser_rounded,
                           size: 14,
-                          color: Colors.white,
+                          color: palette.cardBackground,
                         ),
-                        bgColor: const Color(0xFF16A34A),
-                        borderColor: const Color(0xFF16A34A),
+                        bgColor: palette.successGreen,
+                        borderColor: palette.successGreen,
                         radius: 8,
                         height: 32,
                         padding: const EdgeInsets.symmetric(horizontal: 10),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          color: palette.cardBackground,
                         ),
                       ),
                     ],
@@ -177,7 +178,7 @@ class ControllerDashboardScreen extends StatelessWidget {
                     vertical: 12,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.lightOrange,
+                    color: AppColors.of(context).lightOrange,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: AppColors.primaryOrange.withAlpha(90),
@@ -212,9 +213,9 @@ class ControllerDashboardScreen extends StatelessWidget {
                               bt.connectionMedium == ConnectionMedium.wifi
                                   ? 'Connect to ESP32 WiFi hotspot or local network.'
                                   : 'Connect to Arduino/ESP32 via Bluetooth.',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
-                                color: AppColors.primaryText,
+                                color: AppColors.of(context).primaryText,
                               ),
                             ),
                           ],
@@ -248,10 +249,10 @@ class ControllerDashboardScreen extends StatelessWidget {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0FDF4),
+                    color: palette.lightGreen,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: const Color(0xFF22C55E).withAlpha(80),
+                      color: palette.successGreen.withAlpha(80),
                       width: 1,
                     ),
                   ),
@@ -261,17 +262,17 @@ class ControllerDashboardScreen extends StatelessWidget {
                         bt.connectionMedium == ConnectionMedium.wifi
                             ? Icons.wifi_rounded
                             : Icons.bluetooth_connected_rounded,
-                        color: const Color(0xFF16A34A),
+                        color: palette.successGreen,
                         size: 20,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'Connected: ${bt.activeConnectionTitle}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF15803D),
+                            color: palette.successGreen,
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -288,9 +289,12 @@ class ControllerDashboardScreen extends StatelessWidget {
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.cardBackground,
+                  color: AppColors.of(context).cardBackground,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.border, width: 1),
+                  border: Border.all(
+                    color: AppColors.of(context).border,
+                    width: 1,
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -300,7 +304,7 @@ class ControllerDashboardScreen extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.lightOrange,
+                        color: AppColors.of(context).lightOrange,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: const Icon(
@@ -322,10 +326,10 @@ class ControllerDashboardScreen extends StatelessWidget {
                                   child: Text(
                                     bt.selectedBoard.name,
                                     maxLines: 2,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w700,
-                                      color: AppColors.primaryText,
+                                      color: AppColors.of(context).primaryText,
                                     ),
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -339,9 +343,9 @@ class ControllerDashboardScreen extends StatelessWidget {
                             ),
                             Text(
                               'LED: GPIO ${bt.builtinLedPin} • ${bt.selectedBoard.hasDac ? "2x DAC • " : ""}${bt.selectedBoard.hasTouch ? "${bt.selectedBoard.touchPins.length} Touch • " : ""}${bt.selectedBoard.pwmPins.length} PWM',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10,
-                                color: AppColors.secondaryText,
+                                color: AppColors.of(context).secondaryText,
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -358,7 +362,7 @@ class ControllerDashboardScreen extends StatelessWidget {
                     IconButton(
                       icon: const Icon(Icons.info_outline_rounded, size: 19),
                       tooltip: 'Board Pinout & Specs',
-                      color: AppColors.secondaryText,
+                      color: AppColors.of(context).secondaryText,
                       onPressed: () => BoardPinoutSheet.show(context),
                     ),
                   ],
@@ -380,45 +384,48 @@ class ControllerDashboardScreen extends StatelessWidget {
               const SizedBox(height: 16),
 
               // 2. RGB LED Control Card (4-Pin Non-Addressable R, G, B)
-              RgbLedControlCard(
-                isConnected: bt.isConnected,
-                isRgbOn: bt.isRgbOn,
-                red: bt.rgbRed,
-                green: bt.rgbGreen,
-                blue: bt.rgbBlue,
-                redPin: bt.rgbRedPin,
-                greenPin: bt.rgbGreenPin,
-                bluePin: bt.rgbBluePin,
-                isCommonAnode: bt.isCommonAnode,
-                isRgbBuiltin: bt.isRgbBuiltin,
-                boardHasBuiltinRgb: bt.selectedBoard.builtinRgbPin != null,
-                board: bt.selectedBoard,
-                onTogglePower: (on) => bt.toggleRgbPower(on),
-                onColorChanged: (r, g, b) => bt.setRgbColor(r, g, b),
-                onConfigChanged:
-                    ({rPin, gPin, bPin, isCommonAnode, isRgbBuiltin}) {
-                      bt.updateRgbPins(
-                        rPin: rPin,
-                        gPin: gPin,
-                        bPin: bPin,
-                        isCommonAnode: isCommonAnode,
-                        isRgbBuiltin: isRgbBuiltin,
-                      );
-                    },
-              ),
+              if (bt.selectedBoard.builtinRgbPin != null ||
+                  bt.pwmAvailablePins.length >= 3)
+                RgbLedControlCard(
+                  isConnected: bt.isConnected,
+                  isRgbOn: bt.isRgbOn,
+                  red: bt.rgbRed,
+                  green: bt.rgbGreen,
+                  blue: bt.rgbBlue,
+                  redPin: bt.rgbRedPin,
+                  greenPin: bt.rgbGreenPin,
+                  bluePin: bt.rgbBluePin,
+                  isCommonAnode: bt.isCommonAnode,
+                  isRgbBuiltin: bt.isRgbBuiltin,
+                  boardHasBuiltinRgb: bt.selectedBoard.builtinRgbPin != null,
+                  board: bt.selectedBoard,
+                  onTogglePower: (on) => bt.toggleRgbPower(on),
+                  onColorChanged: (r, g, b) => bt.setRgbColor(r, g, b),
+                  onConfigChanged:
+                      ({rPin, gPin, bPin, isCommonAnode, isRgbBuiltin}) {
+                        bt.updateRgbPins(
+                          rPin: rPin,
+                          gPin: gPin,
+                          bPin: bPin,
+                          isCommonAnode: isCommonAnode,
+                          isRgbBuiltin: isRgbBuiltin,
+                        );
+                      },
+                ),
 
               const SizedBox(height: 16),
 
               // 3. PWM Duty Cycle Control Card
-              PwmControlCard(
-                isConnected: bt.isConnected,
-                pwmPin: bt.pwmPin,
-                availablePins: bt.pwmAvailablePins,
-                onPinChanged: (p) => bt.setPwmPin(p),
-                pwmValue: bt.pwmValue,
-                onPwmChanged: (val) => bt.setPwmValue(val),
-                onPercentPreset: (pct) => bt.setPwmPercent(pct),
-              ),
+              if (bt.pwmAvailablePins.isNotEmpty)
+                PwmControlCard(
+                  isConnected: bt.isConnected,
+                  pwmPin: bt.pwmPin,
+                  availablePins: bt.pwmAvailablePins,
+                  onPinChanged: (p) => bt.setPwmPin(p),
+                  pwmValue: bt.pwmValue,
+                  onPwmChanged: (val) => bt.setPwmValue(val),
+                  onPercentPreset: (pct) => bt.setPwmPercent(pct),
+                ),
 
               const SizedBox(height: 16),
 

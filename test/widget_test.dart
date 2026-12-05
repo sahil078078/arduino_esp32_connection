@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:arduino_control_app/main.dart';
@@ -8,6 +9,7 @@ import 'package:arduino_control_app/src/screens/controller_dashboard_screen.dart
 import 'package:arduino_control_app/src/screens/main_screen.dart';
 import 'package:arduino_control_app/src/screens/settings_screen.dart';
 import 'package:arduino_control_app/src/screens/splash_screen.dart';
+import 'package:arduino_control_app/src/theme/app_colors.dart';
 import 'package:arduino_control_app/src/theme/app_theme.dart';
 import 'package:arduino_control_app/src/widgets/led_control_card.dart';
 import 'package:arduino_control_app/src/widgets/pwm_control_card.dart';
@@ -195,7 +197,7 @@ void main() {
     },
   );
 
-  testWidgets('splash demo fits a narrow display with reduced motion', (
+  testWidgets('Dark splash demo fits a narrow display with reduced motion', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(320, 480);
@@ -203,7 +205,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.lightTheme,
+        theme: AppTheme.darkTheme,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(
             disableAnimations: true,
@@ -215,7 +217,15 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('Flutter demo'), findsOneWidget);
+    final demoLabel = tester.renderObject<RenderParagraph>(
+      find.text('Flutter demo'),
+    );
+    final textLightness = demoLabel.text.style!.color!.computeLuminance();
+    final cardLightness = AppPalette.dark.cardBackground.computeLuminance();
+    expect(
+      (textLightness + .05) / (cardLightness + .05),
+      greaterThanOrEqualTo(4.5),
+    );
     expect(find.text('25 °C'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());

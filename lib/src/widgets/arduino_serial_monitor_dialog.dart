@@ -268,10 +268,10 @@ class _ArduinoSerialMonitorDialogState
             Tooltip(
               message: 'Copy serial output',
               child: CustomIconBtn(
-                svg: const Icon(
+                svg: Icon(
                   Icons.copy_outlined,
                   size: 20,
-                  color: AppColors.primaryText,
+                  color: AppColors.of(context).primaryText,
                 ),
                 onTap: _output.isEmpty
                     ? null

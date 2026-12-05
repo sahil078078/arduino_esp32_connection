@@ -87,7 +87,9 @@ class _ArduinoWorkbenchScreenState extends State<ArduinoWorkbenchScreen>
   ArduinoSketch get _sketch => _sketches[_activeSketch]!;
   bool get _busy => _working != null;
   bool get _oldNano =>
-      _target.board?.fqbn == 'arduino:avr:nano' && _target.oldNano;
+      _target.board?.fqbn == 'arduino:avr:nano' &&
+      (_target.board?.options['cpu'] == 'atmega328old' ||
+          (_target.board?.options['cpu'] == null && _target.oldNano));
   ArduinoUsbDevice? get _device {
     final scan = _usbScan.value;
     if (scan.error != null) return null;
@@ -208,9 +210,20 @@ class _ArduinoWorkbenchScreenState extends State<ArduinoWorkbenchScreen>
         );
       }
       final fqbn = saved['phone_board'] ?? saved['board'];
-      final board = ArduinoBoard.usbProfiles
-          .where((board) => board.fqbn == fqbn)
-          .firstOrNull;
+      final boards = await ArduinoBoard.catalog;
+      if (!mounted) return;
+      final restored = boards.where((board) => board.fqbn == fqbn).firstOrNull;
+      final settings = saved['board_options'];
+      final board = settings is Map
+          ? restored?.withOptions({
+              for (final entry in settings.entries)
+                if (entry.key is String && entry.value is String)
+                  entry.key as String: entry.value as String,
+            })
+          : saved['nano_old_bootloader'] == true &&
+                restored?.fqbn == 'arduino:avr:nano'
+          ? restored?.withOptions({'cpu': 'atmega328old'})
+          : restored;
       final baud = saved['phone_baud'] ?? saved['host_baud'];
       _target = (
         board: board,
@@ -234,6 +247,7 @@ class _ArduinoWorkbenchScreenState extends State<ArduinoWorkbenchScreen>
         'active': _activeSketch,
         'file': _activeFile,
         'phone_board': _target.board?.fqbn,
+        'board_options': _target.board?.options,
         'phone_baud': _target.baud,
         'nano_old_bootloader': _target.oldNano,
         'sketches': _sketches.values.map((sketch) => sketch.toJson()).toList(),
@@ -326,8 +340,12 @@ class _ArduinoWorkbenchScreenState extends State<ArduinoWorkbenchScreen>
         board.fqbn,
         libraryStore: _libraryStore,
         options: board.fqbn == 'arduino:avr:nano'
-            ? {'cpu': oldNano ? 'atmega328old' : 'atmega328'}
-            : const {},
+            ? {
+                'cpu':
+                    board.options['cpu'] ??
+                    (oldNano ? 'atmega328old' : 'atmega328'),
+              }
+            : board.options,
       );
       if (!mounted) return;
       setState(() {
@@ -346,6 +364,16 @@ class _ArduinoWorkbenchScreenState extends State<ArduinoWorkbenchScreen>
   Future<void> _upload() async {
     if (_busy) return;
     final board = _target.board;
+    if (board != null && !board.supportsUsb) {
+      if (_currentBuild == null) await _verify();
+      final archive = _currentBuild?.firmwareArchive;
+      if (!mounted || archive == null) return;
+      await _run('Saving firmware…', () async {
+        final saved = await _compiler.exportFirmware(_activeSketch, archive);
+        if (saved && mounted) setState(() => _status = 'Firmware ZIP saved.');
+      });
+      return;
+    }
     final device = _device;
     if (board == null || device == null) {
       _showError(
@@ -657,9 +685,9 @@ class _ArduinoWorkbenchScreenState extends State<ArduinoWorkbenchScreen>
     final fqbn = example.fqbn == 'esp32:esp32:esp32'
         ? 'esp32:esp32:esp32doit-devkit-v1'
         : example.fqbn;
-    final board = ArduinoBoard.usbProfiles
-        .where((board) => board.fqbn == fqbn)
-        .firstOrNull;
+    final boards = await ArduinoBoard.catalog;
+    if (!mounted) return;
+    final board = boards.where((board) => board.fqbn == fqbn).firstOrNull;
     if (board != null) {
       _target = (
         board: board,
@@ -682,8 +710,8 @@ class _ArduinoWorkbenchScreenState extends State<ArduinoWorkbenchScreen>
         icon,
         size: 20,
         color: _loading || _busy
-            ? AppColors.secondaryText
-            : AppColors.primaryText,
+            ? AppColors.of(context).secondaryText
+            : AppColors.of(context).primaryText,
       ),
     ),
   );
@@ -706,8 +734,8 @@ class _ArduinoWorkbenchScreenState extends State<ArduinoWorkbenchScreen>
                 style: colors.bodySmall?.copyWith(
                   fontSize: 10,
                   color: _failed || _storageError != null
-                      ? AppColors.errorRed
-                      : AppColors.secondaryText,
+                      ? AppColors.of(context).errorRed
+                      : AppColors.of(context).secondaryText,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -716,7 +744,13 @@ class _ArduinoWorkbenchScreenState extends State<ArduinoWorkbenchScreen>
         ),
         actions: [
           _action('Verify', Icons.check_rounded, _verify),
-          _action('Upload', Icons.upload_rounded, _upload),
+          _action(
+            _target.board?.supportsUsb == false ? 'Save firmware' : 'Upload',
+            _target.board?.supportsUsb == false
+                ? Icons.save_alt_rounded
+                : Icons.upload_rounded,
+            _upload,
+          ),
           _action('Code tools', Icons.tune_rounded, _openTools),
           const SizedBox(width: 4),
         ],
@@ -732,7 +766,7 @@ class _ArduinoWorkbenchScreenState extends State<ArduinoWorkbenchScreen>
         child: _loading
             ? const Center(child: CircularProgressIndicator())
             : Padding(
-                padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+                padding: const EdgeInsets.fromLTRB(4, 4, 4, 2),
                 child: ArduinoSketchEditor(
                   key: ValueKey((_activeSketch, _activeFile)),
                   controller: _source,

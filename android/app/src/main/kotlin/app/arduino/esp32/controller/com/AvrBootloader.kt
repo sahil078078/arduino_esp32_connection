@@ -17,7 +17,7 @@ private const val FLASH_MEMORY = 0x46
 
 internal data class AvrPage(val address: Int, val data: ByteArray)
 
-internal fun parseAvrHex(hex: String, limit: Int): List<AvrPage> {
+internal fun parseAvrHex(hex: String, limit: Int, pageSize: Int = PAGE_SIZE): List<AvrPage> {
     require(hex.length <= 1024 * 1024) { "The AVR HEX file is too large." }
     val pages = sortedMapOf<Int, ByteArray>()
     val written = BooleanArray(limit)
@@ -44,11 +44,11 @@ internal fun parseAvrHex(hex: String, limit: Int): List<AvrPage> {
                 require(start + count <= limit) { "Firmware exceeds the Arduino sketch flash region." }
                 for (i in 0 until count) {
                     val position = start.toInt() + i
-                    val page = position / PAGE_SIZE * PAGE_SIZE
-                    val record = pages.getOrPut(page) { ByteArray(PAGE_SIZE) { 0xff.toByte() } }
+                    val page = position / pageSize * pageSize
+                    val record = pages.getOrPut(page) { ByteArray(pageSize) { 0xff.toByte() } }
                     val value = fields[4 + i].toByte()
-                    require(!written[position] || record[position % PAGE_SIZE] == value) { invalid }
-                    record[position % PAGE_SIZE] = value
+                    require(!written[position] || record[position % pageSize] == value) { invalid }
+                    record[position % pageSize] = value
                     written[position] = true
                 }
             }

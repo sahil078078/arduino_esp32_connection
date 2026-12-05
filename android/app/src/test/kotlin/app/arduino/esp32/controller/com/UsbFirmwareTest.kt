@@ -175,6 +175,51 @@ class UsbFirmwareTest {
         return mapOf((if (s3) 0 else 0x1000) to bootloader, 0x8000 to partitions, 0x10000 to application)
     }
 
+    @Test
+    fun megaRoundTripsExtendedWordAddresses() {
+        val written = mutableMapOf<Int, ByteArray>()
+        var address = -1
+        val serial = FakeSerial { request ->
+            val payload = request.copyOfRange(5, request.lastIndex)
+            val command = payload[0]
+            val data = when (command.toInt()) {
+                0x01 -> byteArrayOf(2, 'A'.code.toByte(), 'V'.code.toByte())
+                0x1b -> byteArrayOf(byteArrayOf(0x1e, 0x98.toByte(), 1)[payload.u8At(4)], 0)
+                0x06 -> {
+                    address = ((payload.u8At(2) shl 16) or (payload.u8At(3) shl 8) or payload.u8At(4)) * 2
+                    byteArrayOf()
+                }
+                0x13 -> {
+                    written[address] = payload.copyOfRange(10, payload.size)
+                    byteArrayOf()
+                }
+                0x14 -> written.getValue(address) + 0.toByte()
+                else -> byteArrayOf()
+            }
+            val body = byteArrayOf(command, 0) + data
+            val frame = byteArrayOf(0x1b, request[1], (body.size ushr 8).toByte(), body.size.toByte(), 0x0e) + body
+            frame + frame.fold(0) { sum, item -> sum xor (item.toInt() and 0xff) }.toByte()
+        }
+        val page = ByteArray(256) { it.toByte() }
+        MegaBootloader(serial) {}.upload(listOf(AvrPage(0x20000, page))) {}
+        assertArrayEquals(page, written.getValue(0x20000))
+    }
+
+    @Test
+    fun espImageUsesBothFirmwareHeadersToSelectTheChip() {
+        for (chip in listOf(EspChip.S2, EspChip.C3, EspChip.C6)) {
+            val source = espParts(s3 = true)
+            val actual = mapOf(
+                chip.bootAddress to source.getValue(0).apply { this[12] = chip.imageId.toByte() },
+                0x8000 to source.getValue(0x8000),
+                0x10000 to source.getValue(0x10000).apply { this[12] = chip.imageId.toByte() },
+            )
+            assertEquals(chip, EspFlashImage.forSerialUpload(actual).chip)
+            actual.getValue(chip.bootAddress)[12] = EspChip.ESP32.imageId.toByte()
+            assertThrows(IllegalArgumentException::class.java) { EspFlashImage.forSerialUpload(actual) }
+        }
+    }
+
     private class FakeSerial(private val respond: (ByteArray) -> ByteArray) : FirmwareSerial {
         private val pending = ArrayDeque<Byte>()
 

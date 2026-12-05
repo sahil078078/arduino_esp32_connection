@@ -124,8 +124,8 @@ class _ArduinoLibrariesScreenState extends State<ArduinoLibrariesScreen> {
             ? Icons.check_circle_outline_rounded
             : Icons.warning_amber_rounded,
         color: library.problem == null
-            ? AppColors.successGreen
-            : AppColors.errorRed,
+            ? AppColors.of(context).successGreen
+            : AppColors.of(context).errorRed,
       ),
       title: Text(library.name, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Text(
@@ -139,7 +139,7 @@ class _ArduinoLibrariesScreenState extends State<ArduinoLibrariesScreen> {
         if (library.problem != null)
           Text(
             library.problem!,
-            style: const TextStyle(color: AppColors.errorRed),
+            style: TextStyle(color: AppColors.of(context).errorRed),
           )
         else ...[
           if (library.dependencies.isNotEmpty)
@@ -162,11 +162,11 @@ class _ArduinoLibrariesScreenState extends State<ArduinoLibrariesScreen> {
                         ).showSnackBar(SnackBar(content: Text(message)));
                       },
                 prefix: const Icon(Icons.add_rounded, size: 16),
-                bgColor: AppColors.lightOrange,
-                borderColor: AppColors.lightOrange,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelLarge?.copyWith(color: AppColors.primaryText),
+                bgColor: AppColors.of(context).lightOrange,
+                borderColor: AppColors.of(context).lightOrange,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: AppColors.of(context).primaryText,
+                ),
               ),
             ),
         ],
@@ -217,8 +217,8 @@ class _ArduinoLibrariesScreenState extends State<ArduinoLibrariesScreen> {
                       _message!,
                       style: TextStyle(
                         color: _failed
-                            ? AppColors.errorRed
-                            : AppColors.successGreen,
+                            ? AppColors.of(context).errorRed
+                            : AppColors.of(context).successGreen,
                       ),
                     ),
                   ),

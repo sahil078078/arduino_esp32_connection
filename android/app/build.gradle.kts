@@ -37,6 +37,14 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+    packaging {
+        jniLibs {
+            // These executables run from Android's native library directory.
+            useLegacyPackaging = true
+            keepDebugSymbols.add("**/libproot*.so")
+        }
+    }
+    sourceSets.getByName("main").assets.srcDir("../third_party")
 }
 
 flutter {
@@ -45,5 +53,6 @@ flutter {
 
 dependencies {
     implementation("com.github.mik3y:usb-serial-for-android:3.10.0")
+    implementation("org.apache.commons:commons-compress:1.28.0")
     testImplementation("junit:junit:4.13.2")
 }

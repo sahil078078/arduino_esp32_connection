@@ -167,9 +167,9 @@ class _Esp32BrowserScreenState extends State<Esp32BrowserScreen> {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        bottom: const PreferredSize(
+        bottom: PreferredSize(
           preferredSize: Size.fromHeight(1),
-          child: Divider(color: AppColors.border, height: 1),
+          child: Divider(color: AppColors.of(context).border, height: 1),
         ),
       ),
       body: SafeArea(
@@ -214,9 +214,9 @@ class _Esp32BrowserScreenState extends State<Esp32BrowserScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: AppColors.of(context).cardBackground,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: AppColors.of(context).border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -233,8 +233,8 @@ class _Esp32BrowserScreenState extends State<Esp32BrowserScreen> {
                     keyboardType: TextInputType.url,
                     textInputAction: TextInputAction.go,
                     hintText: _homeAddress,
-                    fillColor: AppColors.appBackground,
-                    borderColor: AppColors.border,
+                    fillColor: AppColors.of(context).appBackground,
+                    borderColor: AppColors.of(context).border,
                     constraints: const BoxConstraints(minHeight: 44),
                     onSubmit: (_) => _submitAddress(),
                   ),
@@ -264,19 +264,19 @@ class _Esp32BrowserScreenState extends State<Esp32BrowserScreen> {
               CustomBtn(
                 onTap: _isLoading ? null : () => _fetchAddress(_activeAddress),
                 text: 'Refresh',
-                prefix: const Icon(
+                prefix: Icon(
                   Icons.refresh_rounded,
                   size: 18,
-                  color: AppColors.primaryText,
+                  color: AppColors.of(context).primaryText,
                 ),
-                bgColor: AppColors.cardBackground,
-                borderColor: AppColors.border,
+                bgColor: AppColors.of(context).cardBackground,
+                borderColor: AppColors.of(context).border,
                 borderWidth: 1,
                 height: 44,
                 radius: 10,
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  color: AppColors.primaryText,
+                  color: AppColors.of(context).primaryText,
                 ),
               ),
             ],
@@ -287,6 +287,7 @@ class _Esp32BrowserScreenState extends State<Esp32BrowserScreen> {
   }
 
   Widget _buildResponseHeader() {
+    final palette = AppColors.of(context);
     final statusCode = _statusCode;
     final status = switch (statusCode) {
       final int code => 'HTTP $code',
@@ -304,7 +305,7 @@ class _Esp32BrowserScreenState extends State<Esp32BrowserScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
           decoration: BoxDecoration(
-            color: success ? const Color(0xFFDCFCE7) : AppColors.lightOrange,
+            color: success ? palette.lightGreen : palette.lightOrange,
             borderRadius: BorderRadius.circular(6),
           ),
           child: Text(
@@ -312,9 +313,7 @@ class _Esp32BrowserScreenState extends State<Esp32BrowserScreen> {
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: success
-                  ? const Color(0xFF15803D)
-                  : const Color(0xFF9A3412),
+              color: success ? palette.successGreen : palette.warningAmber,
             ),
           ),
         ),
@@ -323,18 +322,18 @@ class _Esp32BrowserScreenState extends State<Esp32BrowserScreen> {
           CustomBtn(
             onTap: _copyResponse,
             text: 'Copy',
-            prefix: const Icon(
+            prefix: Icon(
               Icons.copy_rounded,
               size: 14,
-              color: AppColors.primaryText,
+              color: AppColors.of(context).primaryText,
             ),
-            bgColor: AppColors.cardBackground,
-            borderColor: AppColors.border,
+            bgColor: AppColors.of(context).cardBackground,
+            borderColor: AppColors.of(context).border,
             borderWidth: 1,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: AppColors.primaryText,
+              color: AppColors.of(context).primaryText,
             ),
           ),
       ],
@@ -373,7 +372,7 @@ class _Esp32BrowserScreenState extends State<Esp32BrowserScreen> {
     return ChoiceChip(
       label: Text(label),
       selected: _activeAddress == _parseAddress(path)?.toString(),
-      selectedColor: AppColors.lightOrange,
+      selectedColor: AppColors.of(context).lightOrange,
       onSelected: (selected) {
         if (selected) _fetchAddress(path);
       },

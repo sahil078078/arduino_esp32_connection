@@ -2,6 +2,15 @@ enum BoardType {
   arduinoUno,
   esp32DevKitV1,
   esp32S3,
+  arduinoNano,
+  arduinoMega,
+  arduino32u4,
+  arduinoNanoEvery,
+  arduinoUnoR4,
+  esp32C3,
+  esp32C6,
+  esp32S2,
+  manual,
 }
 
 class MicrocontrollerBoard {
@@ -29,6 +38,24 @@ class MicrocontrollerBoard {
   final List<int> touchPins;
   final List<int> availableGpioPins;
   final Map<int, String> pinDescriptions;
+  final List<int> inputOnlyPins;
+  final List<int> reservedPins;
+
+  bool canOutput(int pin) =>
+      availableGpioPins.contains(pin) &&
+      !inputOnlyPins.contains(pin) &&
+      !reservedPins.contains(pin);
+
+  List<int> get outputPins => availableGpioPins.where(canOutput).toList();
+  List<int> get outputPwmPins => pwmPins.where(canOutput).toList();
+
+  String pinLabel(int pin) {
+    if (type.name.startsWith('arduino')) {
+      final analog = adcPins.indexOf(pin);
+      return analog >= 0 ? 'A$analog ? D$pin' : 'D$pin';
+    }
+    return 'GPIO $pin';
+  }
 
   final bool hasClassicBt;
   final bool hasBle;
@@ -57,6 +84,8 @@ class MicrocontrollerBoard {
     required this.touchPins,
     required this.availableGpioPins,
     required this.pinDescriptions,
+    this.inputOnlyPins = const [],
+    this.reservedPins = const [],
     required this.hasClassicBt,
     required this.hasBle,
     required this.hasDac,
@@ -67,13 +96,14 @@ class MicrocontrollerBoard {
   static const MicrocontrollerBoard arduinoUno = MicrocontrollerBoard(
     type: BoardType.arduinoUno,
     id: 'arduino_uno',
-    name: 'Arduino Uno / Nano',
+    name: 'Arduino Uno R3',
     shortName: 'Arduino Uno',
     chipFamily: 'ATmega328P (8-bit AVR)',
     logicVoltage: '5V Logic',
     clockSpeed: '16 MHz',
-    description: 'Classic Arduino with 14 digital I/O pins, 6 PWM pins, and 6 analog ADC inputs.',
-    badgeText: 'UNO / NANO',
+    description:
+        'Classic Arduino with 14 digital I/O pins, 6 PWM pins, and 6 analog ADC inputs.',
+    badgeText: 'UNO R3',
     defaultBuiltinLedPin: 13,
     defaultPwmPin: 9,
     defaultRelayPins: [7, 8, 4, 12],
@@ -82,8 +112,31 @@ class MicrocontrollerBoard {
     adcPins: [14, 15, 16, 17, 18, 19], // A0=14 to A5=19
     dacPins: [], // No true DAC on Arduino Uno
     touchPins: [], // No capacitive touch
-    availableGpioPins: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+    availableGpioPins: [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+    ],
     pinDescriptions: {
+      0: 'UART RX',
+      1: 'UART TX',
       2: 'Digital I/O (BT RX from HC-05 TX)',
       3: 'PWM ~Pin 3 (BT TX to HC-05 RX)',
       4: 'Digital I/O / Relay 3',
@@ -107,7 +160,8 @@ class MicrocontrollerBoard {
     hasBle: false,
     hasDac: false,
     hasTouch: false,
-    bluetoothTypeDescription: 'External HC-05 / HC-06 Bluetooth Module (via SoftwareSerial)',
+    bluetoothTypeDescription:
+        'External HC-05 / HC-06 Bluetooth Module (via SoftwareSerial)',
   );
 
   static const MicrocontrollerBoard esp32DevKitV1 = MicrocontrollerBoard(
@@ -118,18 +172,87 @@ class MicrocontrollerBoard {
     chipFamily: 'ESP-WROOM-32 (Tensilica Xtensa Dual-Core LX6)',
     logicVoltage: '3.3V Logic',
     clockSpeed: '240 MHz',
-    description: 'Powerful dual-core MCU with built-in Classic Bluetooth SPP, BLE, 2x True 8-bit DACs, 10 capacitive touch pins, and 16 LEDC PWM channels.',
+    description:
+        'Powerful dual-core MCU with built-in Classic Bluetooth SPP, BLE, 2x True 8-bit DACs, 10 capacitive touch pins, and 16 LEDC PWM channels.',
     badgeText: 'ESP32 V1',
     defaultBuiltinLedPin: 2,
     defaultPwmPin: 16,
     defaultRelayPins: [18, 19, 21, 22],
     defaultRgbPins: [25, 26, 27],
-    pwmPins: [2, 4, 5, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33],
-    adcPins: [32, 33, 34, 35, 36, 39, 0, 2, 4, 12, 13, 14, 15, 25, 26, 27], // 12-bit ADC (0-4095)
+    pwmPins: [
+      2,
+      4,
+      5,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      21,
+      22,
+      23,
+      25,
+      26,
+      27,
+      32,
+      33,
+    ],
+    adcPins: [
+      32,
+      33,
+      34,
+      35,
+      36,
+      39,
+      0,
+      2,
+      4,
+      12,
+      13,
+      14,
+      15,
+      25,
+      26,
+      27,
+    ], // 12-bit ADC (0-4095)
     dacPins: [25, 26], // DAC1 (GPIO 25), DAC2 (GPIO 26) - 8-bit True Analog
     touchPins: [4, 0, 2, 15, 13, 12, 14, 27, 33, 32], // T0 - T9
-    availableGpioPins: [2, 4, 5, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33, 34, 35, 36, 39],
+    inputOnlyPins: [34, 35, 36, 39],
+    availableGpioPins: [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      21,
+      22,
+      23,
+      25,
+      26,
+      27,
+      32,
+      33,
+      34,
+      35,
+      36,
+      39,
+    ],
     pinDescriptions: {
+      0: 'Boot strapping / Touch T1 / ADC2',
+      1: 'UART0 TX',
+      3: 'UART0 RX',
       2: 'Built-in Blue LED / Touch T2 / ADC2_CH2',
       4: 'Touch T0 / ADC2_CH0 / PWM',
       5: 'PWM / VSPI CS',
@@ -158,7 +281,8 @@ class MicrocontrollerBoard {
     hasBle: true,
     hasDac: true,
     hasTouch: true,
-    bluetoothTypeDescription: 'Native On-Chip Bluetooth Serial (Classic SPP BluetoothSerial.h)',
+    bluetoothTypeDescription:
+        'Native On-Chip Bluetooth Serial (Classic SPP BluetoothSerial.h)',
   );
 
   static const MicrocontrollerBoard esp32S3 = MicrocontrollerBoard(
@@ -169,18 +293,108 @@ class MicrocontrollerBoard {
     chipFamily: 'ESP32-S3 (Xtensa Dual-Core LX7 with Vector Instructions)',
     logicVoltage: '3.3V Logic',
     clockSpeed: '240 MHz',
-    description: 'High-performance AI/Vector MCU with 44 GPIOs, USB-OTG, BLE 5.0, 14 Touch channels, and up to 20 ADC channels.',
+    description:
+        'High-performance AI/Vector MCU with 44 GPIOs, USB-OTG, BLE 5.0, 14 Touch channels, and up to 20 ADC channels.',
     badgeText: 'ESP32-S3',
     defaultBuiltinLedPin: 48, // WS2812 RGB LED on GPIO 48
     defaultPwmPin: 18,
     defaultRelayPins: [4, 5, 6, 7],
-    defaultRgbPins: [4, 5, 6],
+    defaultRgbPins: [15, 16, 17],
     builtinRgbPin: 48,
-    pwmPins: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 38, 39, 40, 41, 42, 47, 48],
-    adcPins: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+    pwmPins: [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      38,
+      39,
+      40,
+      41,
+      42,
+      47,
+      48,
+    ],
+    adcPins: [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+    ],
     dacPins: [], // Hardware DAC removed on S3
     touchPins: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], // Touch 1 - 14
-    availableGpioPins: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 38, 39, 40, 41, 42, 47, 48],
+    availableGpioPins: [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+    ],
+    inputOnlyPins: [46],
+    reservedPins: [19, 20, 35, 36, 37],
     pinDescriptions: {
       1: 'Touch 1 / ADC1_CH0',
       2: 'Touch 2 / ADC1_CH1',
@@ -196,9 +410,16 @@ class MicrocontrollerBoard {
       12: 'Touch 12 / ADC2_CH1',
       13: 'Touch 13 / ADC2_CH2',
       14: 'Touch 14 / ADC2_CH3',
-      18: 'Default PWM / USB D-',
-      19: 'USB D+ / JTAG',
-      20: 'USB D- / JTAG',
+      18: 'Default PWM / ADC2',
+      19: 'Native USB D?',
+      20: 'Native USB D+',
+      35: 'May be attached to octal flash or PSRAM',
+      36: 'May be attached to octal flash or PSRAM',
+      37: 'May be attached to octal flash or PSRAM',
+      43: 'UART0 TX',
+      44: 'UART0 RX',
+      45: 'Boot strapping pin',
+      46: 'Boot strapping pin / input only',
       21: 'PWM / GPIO 21',
       38: 'PWM / SPI / JTAG',
       47: 'PWM / GPIO 47',
@@ -208,20 +429,353 @@ class MicrocontrollerBoard {
     hasBle: true,
     hasDac: false,
     hasTouch: true,
-    bluetoothTypeDescription: 'Native BLE 5.0 (Bluetooth Low Energy) / USB Serial',
+    bluetoothTypeDescription:
+        'Native BLE 5.0 (Bluetooth Low Energy) / USB Serial',
   );
 
-  static const List<MicrocontrollerBoard> allBoards = [
+  static List<int> _pins(int first, int last) =>
+      List.generate(last - first + 1, (index) => first + index);
+
+  static MicrocontrollerBoard _profile({
+    required BoardType type,
+    String? id,
+    required String name,
+    required String badge,
+    required String chip,
+    required String voltage,
+    required String clock,
+    required List<int> pins,
+    required List<int> pwm,
+    required List<int> adc,
+    List<int> dac = const [],
+    List<int> touch = const [],
+    List<int> inputs = const [],
+    List<int> reserved = const [],
+    Map<int, String> notes = const {},
+    bool ble = false,
+    int led = 13,
+    int? pixel,
+    List<int> relays = const [7, 8, 4, 12],
+    List<int> rgb = const [9, 10, 11],
+  }) => MicrocontrollerBoard(
+    type: type,
+    id: id ?? type.name,
+    name: name,
+    shortName: badge,
+    chipFamily: chip,
+    logicVoltage: voltage,
+    clockSpeed: clock,
+    description: 'GPIO and peripheral capabilities for $name.',
+    badgeText: badge,
+    defaultBuiltinLedPin: led,
+    defaultPwmPin: rgb.first,
+    defaultRelayPins: relays,
+    defaultRgbPins: rgb,
+    builtinRgbPin: pixel,
+    pwmPins: pwm,
+    adcPins: adc,
+    dacPins: dac,
+    touchPins: touch,
+    availableGpioPins: pins,
+    inputOnlyPins: inputs,
+    reservedPins: reserved,
+    pinDescriptions: notes,
+    hasClassicBt: false,
+    hasBle: ble,
+    hasDac: dac.isNotEmpty,
+    hasTouch: touch.isNotEmpty,
+    bluetoothTypeDescription: ble
+        ? 'Bluetooth LE UART with compatible firmware'
+        : 'External Bluetooth serial module',
+  );
+
+  static final arduinoNano = _profile(
+    type: BoardType.arduinoNano,
+    name: 'Arduino Nano (Classic)',
+    badge: 'NANO',
+    chip: 'ATmega328P',
+    voltage: '5V logic',
+    clock: '16 MHz',
+    pins: _pins(0, 21),
+    pwm: arduinoUno.pwmPins,
+    adc: _pins(14, 21),
+    inputs: [20, 21],
+    notes: {
+      0: 'UART RX',
+      1: 'UART TX',
+      20: 'A6 analog input only',
+      21: 'A7 analog input only',
+    },
+  );
+
+  static final arduinoMega = _profile(
+    type: BoardType.arduinoMega,
+    name: 'Arduino Mega 2560',
+    badge: 'MEGA 2560',
+    chip: 'ATmega2560',
+    voltage: '5V logic',
+    clock: '16 MHz',
+    pins: _pins(0, 69),
+    pwm: [..._pins(2, 13), 44, 45, 46],
+    adc: _pins(54, 69),
+    notes: {
+      0: 'UART0 RX',
+      1: 'UART0 TX',
+      20: 'I?C SDA',
+      21: 'I?C SCL',
+      50: 'SPI MISO',
+      51: 'SPI MOSI',
+      52: 'SPI SCK',
+      53: 'SPI SS',
+    },
+  );
+
+  static final arduino32u4 = _profile(
+    type: BoardType.arduino32u4,
+    name: 'Arduino Leonardo / Micro',
+    badge: '32U4',
+    chip: 'ATmega32U4',
+    voltage: '5V logic',
+    clock: '16 MHz',
+    pins: _pins(0, 23),
+    pwm: [3, 5, 6, 9, 10, 11, 13],
+    adc: _pins(18, 29),
+    notes: {
+      0: 'UART RX',
+      1: 'UART TX',
+      2: 'I?C SDA',
+      3: 'I?C SCL',
+      24: 'A6 ? physical D4',
+      25: 'A7 ? physical D6',
+      26: 'A8 ? physical D8',
+      27: 'A9 ? physical D9',
+      28: 'A10 ? physical D10',
+      29: 'A11 ? physical D12',
+    },
+  );
+
+  static final arduinoNanoEvery = _profile(
+    type: BoardType.arduinoNanoEvery,
+    name: 'Arduino Nano Every',
+    badge: 'NANO EVERY',
+    chip: 'ATmega4809',
+    voltage: '5V logic',
+    clock: '20 MHz',
+    pins: _pins(0, 21),
+    pwm: [3, 5, 6, 9, 10],
+    adc: _pins(14, 21),
+    rgb: [9, 10, 6],
+    notes: {0: 'UART RX', 1: 'UART TX'},
+  );
+
+  static final arduinoUnoR4 = _profile(
+    type: BoardType.arduinoUnoR4,
+    name: 'Arduino UNO R4 Minima / WiFi',
+    badge: 'UNO R4',
+    chip: 'Renesas RA4M1',
+    voltage: '5V logic',
+    clock: '48 MHz',
+    pins: _pins(0, 19),
+    pwm: arduinoUno.pwmPins,
+    adc: _pins(14, 19),
+    dac: [14],
+    notes: {
+      0: 'UART RX',
+      1: 'UART TX',
+      14: 'A0 / 12-bit DAC',
+      18: 'I?C SDA',
+      19: 'I?C SCL',
+    },
+  );
+
+  static final esp32C3 = _profile(
+    type: BoardType.esp32C3,
+    name: 'ESP32-C3-DevKitM-1',
+    badge: 'ESP32-C3',
+    chip: 'ESP32-C3 (RISC-V)',
+    voltage: '3.3V logic',
+    clock: '160 MHz',
+    pins: [..._pins(0, 10), 18, 19, 20, 21],
+    pwm: [..._pins(0, 10), 20, 21],
+    adc: _pins(0, 5),
+    reserved: [18, 19],
+    ble: true,
+    led: 8,
+    pixel: 8,
+    relays: [3, 4, 5, 6],
+    rgb: [0, 1, 7],
+    notes: {
+      2: 'Boot strapping / ADC',
+      8: 'RGB LED / boot strapping',
+      9: 'BOOT button / strapping',
+      18: 'Native USB D?',
+      19: 'Native USB D+',
+      20: 'UART RX',
+      21: 'UART TX',
+    },
+  );
+
+  static final esp32C6 = _profile(
+    type: BoardType.esp32C6,
+    name: 'ESP32-C6-DevKitC-1',
+    badge: 'ESP32-C6',
+    chip: 'ESP32-C6 (RISC-V)',
+    voltage: '3.3V logic',
+    clock: '160 MHz',
+    pins: _pins(0, 23),
+    pwm: [..._pins(0, 11), ..._pins(14, 23)],
+    adc: _pins(0, 6),
+    reserved: [12, 13],
+    ble: true,
+    led: 8,
+    pixel: 8,
+    relays: [0, 1, 2, 3],
+    rgb: [18, 19, 20],
+    notes: {
+      8: 'RGB LED / boot strapping',
+      9: 'BOOT button / strapping',
+      12: 'Native USB D?',
+      13: 'Native USB D+',
+      15: 'Boot strapping',
+      16: 'UART TX',
+      17: 'UART RX',
+    },
+  );
+
+  static final esp32S2 = _profile(
+    type: BoardType.esp32S2,
+    name: 'ESP32-S2-Saola-1',
+    badge: 'ESP32-S2',
+    chip: 'ESP32-S2 (Xtensa LX7)',
+    voltage: '3.3V logic',
+    clock: '240 MHz',
+    pins: [..._pins(0, 21), ..._pins(33, 46)],
+    pwm: [..._pins(0, 18), 21, ..._pins(33, 45)],
+    adc: _pins(1, 20),
+    dac: [17, 18],
+    touch: _pins(1, 14),
+    inputs: [46],
+    reserved: [19, 20],
+    led: 18,
+    pixel: 18,
+    relays: [4, 5, 6, 7],
+    rgb: [15, 16, 17],
+    notes: {
+      0: 'BOOT button / strapping',
+      18: 'RGB LED / DAC2',
+      19: 'Native USB D?',
+      20: 'Native USB D+',
+      45: 'Boot strapping',
+      46: 'Input only / boot strapping',
+    },
+  );
+
+  static final List<MicrocontrollerBoard> allBoards = List.unmodifiable([
     arduinoUno,
+    arduinoNano,
+    arduinoMega,
+    arduino32u4,
+    arduinoNanoEvery,
+    arduinoUnoR4,
     esp32DevKitV1,
+    esp32S2,
     esp32S3,
-  ];
+    esp32C3,
+    esp32C6,
+  ]);
+
+  factory MicrocontrollerBoard.manual(
+    String name, {
+    required List<int> outputs,
+    required List<int> pwm,
+    required List<int> adc,
+    required List<int> dac,
+    required List<int> touch,
+    required List<int> inputOnly,
+  }) {
+    final title = name.trim();
+    final pins = {
+      ...outputs,
+      ...pwm,
+      ...adc,
+      ...dac,
+      ...touch,
+      ...inputOnly,
+    }.toList()..sort();
+    final writable = outputs.toSet();
+    if (title.isEmpty ||
+        title.length > 60 ||
+        outputs.isEmpty ||
+        pins.any((pin) => pin < 0 || pin > 255) ||
+        inputOnly.any(writable.contains) ||
+        !pwm.every(writable.contains) ||
+        !dac.every(writable.contains)) {
+      throw const FormatException(
+        'Enter valid pin numbers. PWM and DAC pins must also be listed as outputs.',
+      );
+    }
+    final colorPins = pwm.isNotEmpty ? pwm : outputs;
+    return _profile(
+      type: BoardType.manual,
+      id: 'manual:${title.toLowerCase()}',
+      name: title,
+      badge: 'MANUAL',
+      chip: 'User-defined GPIO',
+      voltage: 'See the board pinout',
+      clock: 'Board specific',
+      pins: pins,
+      pwm: pwm,
+      adc: adc,
+      dac: dac,
+      touch: touch,
+      inputs: pins.where((pin) => !writable.contains(pin)).toList(),
+      led: outputs.first,
+      relays: List.generate(4, (index) => outputs[index % outputs.length]),
+      rgb: List.generate(3, (index) => colorPins[index % colorPins.length]),
+    );
+  }
+
+  factory MicrocontrollerBoard.manualFromJson(Map data) {
+    List<int> pins(String key) => (data[key] as List).cast<int>();
+    return MicrocontrollerBoard.manual(
+      data['name'] as String,
+      outputs: pins('outputs'),
+      pwm: pins('pwm'),
+      adc: pins('adc'),
+      dac: pins('dac'),
+      touch: pins('touch'),
+      inputOnly: pins('inputs'),
+    );
+  }
+
+  Map<String, Object> manualToJson() => {
+    'name': name,
+    'outputs': outputPins,
+    'pwm': pwmPins,
+    'adc': adcPins,
+    'dac': dacPins,
+    'touch': touchPins,
+    'inputs': inputOnlyPins,
+  };
+
+  static MicrocontrollerBoard? forFqbn(String fqbn) => switch (fqbn) {
+    'arduino:avr:uno' || 'arduino:avr:unomini' => arduinoUno,
+    'arduino:avr:nano' => arduinoNano,
+    'arduino:avr:mega' => arduinoMega,
+    'arduino:avr:leonardo' || 'arduino:avr:micro' => arduino32u4,
+    'arduino:megaavr:nona4809' => arduinoNanoEvery,
+    'arduino:renesas_uno:minima' ||
+    'arduino:renesas_uno:unor4wifi' => arduinoUnoR4,
+    'esp32:esp32:esp32' || 'esp32:esp32:esp32doit-devkit-v1' => esp32DevKitV1,
+    'esp32:esp32:esp32s2' => esp32S2,
+    'esp32:esp32:esp32s3' => esp32S3,
+    'esp32:esp32:esp32c3' => esp32C3,
+    'esp32:esp32:esp32c6' => esp32C6,
+    _ => null,
+  };
 
   static MicrocontrollerBoard getById(String id) {
-    return allBoards.firstWhere(
-      (b) => b.id == id,
-      orElse: () => esp32DevKitV1,
-    );
+    return allBoards.firstWhere((b) => b.id == id, orElse: () => esp32DevKitV1);
   }
 
   static MicrocontrollerBoard getByType(BoardType type) {
@@ -301,6 +855,59 @@ class BoardPinConfig {
       isCommonAnode: isCommonAnode ?? this.isCommonAnode,
       isRgbBuiltin: isRgbBuiltin ?? this.isRgbBuiltin,
     );
+  }
+
+  BoardPinConfig validate(MicrocontrollerBoard board) {
+    final defaults = BoardPinConfig.fromBoard(board);
+    int output(int pin, int fallback) => board.canOutput(pin) ? pin : fallback;
+    int pwm(int pin, int fallback) =>
+        board.canOutput(pin) && board.pwmPins.contains(pin) ? pin : fallback;
+    return copyWith(
+      builtinLedPin: output(builtinLedPin, defaults.builtinLedPin),
+      relay1Pin: output(relay1Pin, defaults.relay1Pin),
+      relay2Pin: output(relay2Pin, defaults.relay2Pin),
+      relay3Pin: output(relay3Pin, defaults.relay3Pin),
+      relay4Pin: output(relay4Pin, defaults.relay4Pin),
+      pwmPin: pwm(pwmPin, defaults.pwmPin),
+      rgbRedPin: pwm(rgbRedPin, defaults.rgbRedPin),
+      rgbGreenPin: pwm(rgbGreenPin, defaults.rgbGreenPin),
+      rgbBluePin: pwm(rgbBluePin, defaults.rgbBluePin),
+      isRgbBuiltin: isRgbBuiltin && board.builtinRgbPin != null,
+    );
+  }
+
+  Map<String, Object> toJson() => {
+    'led': builtinLedPin,
+    'relay1': relay1Pin,
+    'relay2': relay2Pin,
+    'relay3': relay3Pin,
+    'relay4': relay4Pin,
+    'pwm': pwmPin,
+    'red': rgbRedPin,
+    'green': rgbGreenPin,
+    'blue': rgbBluePin,
+    'anode': isCommonAnode,
+    'builtinRgb': isRgbBuiltin,
+  };
+
+  factory BoardPinConfig.fromJson(MicrocontrollerBoard board, Map values) {
+    int? pin(String key) => values[key] is int ? values[key] as int : null;
+    bool? flag(String key) => values[key] is bool ? values[key] as bool : null;
+    return BoardPinConfig.fromBoard(board)
+        .copyWith(
+          builtinLedPin: pin('led'),
+          relay1Pin: pin('relay1'),
+          relay2Pin: pin('relay2'),
+          relay3Pin: pin('relay3'),
+          relay4Pin: pin('relay4'),
+          pwmPin: pin('pwm'),
+          rgbRedPin: pin('red'),
+          rgbGreenPin: pin('green'),
+          rgbBluePin: pin('blue'),
+          isCommonAnode: flag('anode'),
+          isRgbBuiltin: flag('builtinRgb'),
+        )
+        .validate(board);
   }
 
   List<int> get allRelayPins => [relay1Pin, relay2Pin, relay3Pin, relay4Pin];

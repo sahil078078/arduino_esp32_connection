@@ -5,11 +5,21 @@ import '../models/bluetooth_device_model.dart';
 import '../models/bluetooth_message.dart';
 import '../models/wifi_device_model.dart';
 import '../services/bluetooth_service.dart';
+import '../services/arduino_sketch_store.dart';
 import '../services/wifi_service.dart';
 
 enum ConnectionMedium { bluetooth, wifi }
 
 class BluetoothProvider extends ChangeNotifier {
+  final _boardStore = ArduinoSketchStore('board-pin-profiles.json');
+  final _savedPins = <String, BoardPinConfig>{};
+  final _manualProfiles = <String, MicrocontrollerBoard>{};
+  List<MicrocontrollerBoard> get gpioProfiles => [
+    ...MicrocontrollerBoard.allBoards,
+    ..._manualProfiles.values,
+  ];
+  bool _boardEdited = false;
+  bool _disposed = false;
   final BluetoothService _bluetoothService;
   final WifiService _wifiService;
   StreamSubscription<List<BluetoothDeviceModel>>? _devicesSub;
@@ -44,6 +54,7 @@ class BluetoothProvider extends ChangeNotifier {
        _wifiService = wifiService ?? DefaultWifiService() {
     _initStreams();
     _initChannelStates();
+    unawaited(_loadBoardPreferences());
     if (autoScan) {
       scanDevices();
     }
@@ -62,7 +73,7 @@ class BluetoothProvider extends ChangeNotifier {
   int get relay3Pin => _pinConfig.relay3Pin;
   int get relay4Pin => _pinConfig.relay4Pin;
 
-  List<int> get pwmAvailablePins => _selectedBoard.pwmPins;
+  List<int> get pwmAvailablePins => _selectedBoard.outputPwmPins;
   List<int> get availableAdcPins => _selectedBoard.adcPins;
   List<int> get availableDacPins => _selectedBoard.dacPins;
   List<int> get availableTouchPins => _selectedBoard.touchPins;
@@ -287,22 +298,92 @@ class BluetoothProvider extends ChangeNotifier {
   }
 
   // Board & Pin Configuration Methods
-  void setBoard(BoardType type) {
-    _selectedBoard = MicrocontrollerBoard.getByType(type);
-    _pinConfig = BoardPinConfig.fromBoard(_selectedBoard);
-    _pwmPin = _pinConfig.pwmPin;
-    if (_selectedBoard.hasDac && _selectedBoard.dacPins.isNotEmpty) {
-      _dacPin = _selectedBoard.dacPins.first;
+  Future<void> _loadBoardPreferences() async {
+    try {
+      final data = await _boardStore.load();
+      if (_disposed || _boardEdited || data == null) return;
+      final manual = data['manual'];
+      if (manual is List) {
+        for (final saved in manual.whereType<Map>()) {
+          try {
+            final profile = MicrocontrollerBoard.manualFromJson(saved);
+            _manualProfiles[profile.id] = profile;
+          } catch (error) {
+            debugPrint('Could not load a custom GPIO profile: $error');
+          }
+        }
+      }
+      final pins = data['pins'];
+      if (pins is Map) {
+        for (final board in gpioProfiles) {
+          final saved = pins[board.id];
+          if (saved is Map) {
+            _savedPins[board.id] = BoardPinConfig.fromJson(board, saved);
+          }
+        }
+      }
+      final active = data['board'];
+      if (active is String) {
+        _applyBoard(
+          _manualProfiles[active] ?? MicrocontrollerBoard.getById(active),
+        );
+      }
+      notifyListeners();
+    } catch (error) {
+      debugPrint('Could not load GPIO settings: $error');
     }
+  }
+
+  void _saveBoardPreferences() {
+    _boardEdited = true;
+    _savedPins[_selectedBoard.id] = _pinConfig;
+    unawaited(
+      _boardStore
+          .save({
+            'board': _selectedBoard.id,
+            'pins': _savedPins.map((id, pins) => MapEntry(id, pins.toJson())),
+            'manual': _manualProfiles.values
+                .map((profile) => profile.manualToJson())
+                .toList(),
+          })
+          .catchError(
+            (Object error) =>
+                debugPrint('Could not save GPIO settings: $error'),
+          ),
+    );
+  }
+
+  void _applyBoard(MicrocontrollerBoard board) {
+    _selectedBoard = board;
+    _pinConfig = _savedPins[board.id] ?? BoardPinConfig.fromBoard(board);
+    _pwmPin = _pinConfig.pwmPin;
+    if (board.dacPins.isNotEmpty) _dacPin = board.dacPins.first;
     _initChannelStates();
+  }
+
+  void setBoard(BoardType type) {
+    useGpioProfile(MicrocontrollerBoard.getByType(type));
+  }
+
+  void useGpioProfile(MicrocontrollerBoard board) {
+    if (identical(_selectedBoard, board)) return;
+    _applyBoard(board);
+    _saveBoardPreferences();
     _messages.add(
       BluetoothMessage(
-        content:
-            'Active board switched to ${_selectedBoard.name}. Default GPIO pins updated.',
+        content: 'GPIO profile selected for ${_selectedBoard.name}.',
         isTx: false,
       ),
     );
     notifyListeners();
+  }
+
+  void saveManualProfile(MicrocontrollerBoard board) {
+    _manualProfiles[board.id] = board;
+    if (_savedPins[board.id] case final saved?) {
+      _savedPins[board.id] = saved.validate(board);
+    }
+    useGpioProfile(board);
   }
 
   void updatePinConfig({
@@ -318,23 +399,26 @@ class BluetoothProvider extends ChangeNotifier {
     bool? isCommonAnode,
     bool? isRgbBuiltin,
   }) {
-    _pinConfig = _pinConfig.copyWith(
-      builtinLedPin: builtinLedPin,
-      relay1Pin: relay1Pin,
-      relay2Pin: relay2Pin,
-      relay3Pin: relay3Pin,
-      relay4Pin: relay4Pin,
-      pwmPin: pwmPin,
-      rgbRedPin: rgbRedPin,
-      rgbGreenPin: rgbGreenPin,
-      rgbBluePin: rgbBluePin,
-      isCommonAnode: isCommonAnode,
-      isRgbBuiltin: isRgbBuiltin,
-    );
+    _pinConfig = _pinConfig
+        .copyWith(
+          builtinLedPin: builtinLedPin,
+          relay1Pin: relay1Pin,
+          relay2Pin: relay2Pin,
+          relay3Pin: relay3Pin,
+          relay4Pin: relay4Pin,
+          pwmPin: pwmPin,
+          rgbRedPin: rgbRedPin,
+          rgbGreenPin: rgbGreenPin,
+          rgbBluePin: rgbBluePin,
+          isCommonAnode: isCommonAnode,
+          isRgbBuiltin: isRgbBuiltin,
+        )
+        .validate(_selectedBoard);
     if (pwmPin != null) {
-      _pwmPin = pwmPin;
+      _pwmPin = _pinConfig.pwmPin;
     }
     _initChannelStates();
+    _saveBoardPreferences();
     notifyListeners();
   }
 
@@ -345,6 +429,7 @@ class BluetoothProvider extends ChangeNotifier {
       _dacPin = _selectedBoard.dacPins.first;
     }
     _initChannelStates();
+    _saveBoardPreferences();
     notifyListeners();
   }
 
@@ -386,13 +471,16 @@ class BluetoothProvider extends ChangeNotifier {
     bool? isCommonAnode,
     bool? isRgbBuiltin,
   }) {
-    _pinConfig = _pinConfig.copyWith(
-      rgbRedPin: rPin,
-      rgbGreenPin: gPin,
-      rgbBluePin: bPin,
-      isCommonAnode: isCommonAnode,
-      isRgbBuiltin: isRgbBuiltin,
-    );
+    _pinConfig = _pinConfig
+        .copyWith(
+          rgbRedPin: rPin,
+          rgbGreenPin: gPin,
+          rgbBluePin: bPin,
+          isCommonAnode: isCommonAnode,
+          isRgbBuiltin: isRgbBuiltin,
+        )
+        .validate(_selectedBoard);
+    _saveBoardPreferences();
     notifyListeners();
   }
 
@@ -531,11 +619,13 @@ class BluetoothProvider extends ChangeNotifier {
 
   // PWM Actions
   void setPwmPin(int pin) {
+    if (!pwmAvailablePins.contains(pin)) return;
     _pwmPin = pin;
     notifyListeners();
   }
 
   Future<void> setPwmValue(int val) async {
+    if (!pwmAvailablePins.contains(_pwmPin)) return;
     final clamped = val.clamp(0, 255);
     _pwmValue = clamped;
     notifyListeners();
@@ -555,6 +645,7 @@ class BluetoothProvider extends ChangeNotifier {
 
   // DAC Actions (True 8-bit Analog Output on ESP32 GPIO 25 / 26)
   void setDacPin(int pin) {
+    if (!_selectedBoard.dacPins.contains(pin)) return;
     _dacPin = pin;
     notifyListeners();
   }
@@ -756,6 +847,7 @@ class BluetoothProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _bluetoothService.stopScan();
     _devicesSub?.cancel();
     _messagesSub?.cancel();

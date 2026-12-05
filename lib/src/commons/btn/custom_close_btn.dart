@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../constants/constant.dart';
+import '../../theme/app_colors.dart';
 import 'custom_icon_btn.dart';
 
 class CustomCloseBtn extends StatelessWidget {
@@ -18,19 +18,19 @@ class CustomCloseBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     return CustomIconBtn(
       onTap: onClose ?? () => Navigator.of(context).pop(),
       svg: Icon(
         Icons.close_rounded,
         size: (size ?? 30) * 0.55,
-        color: iconColor ?? Constants.instance.grey700,
+        color: iconColor ?? palette.secondaryText,
       ),
-      bgColor: bgColor ?? Constants.instance.grey100,
+      bgColor: bgColor ?? palette.surfaceMuted,
       height: size ?? 30,
       width: size ?? 30,
       radius: size ?? 30,
       padding: const EdgeInsets.all(5),
-      color: iconColor ?? Constants.instance.black,
     );
   }
 }

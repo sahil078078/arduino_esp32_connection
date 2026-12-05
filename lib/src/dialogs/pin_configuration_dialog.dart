@@ -64,20 +64,14 @@ class _PinConfigurationDialogState extends State<PinConfigurationDialog> {
   Widget build(BuildContext context) {
     final bt = context.watch<BluetoothProvider>();
     final board = bt.selectedBoard;
-    final availablePins = board.availableGpioPins;
-
-    // Safety fallback if current pin is not in list
-    List<int> getDropdownPins(int current) {
-      final set = Set<int>.from(availablePins)..add(current);
-      final list = set.toList()..sort();
-      return list;
-    }
+    final outputs = board.outputPins;
+    final pwmPins = board.outputPwmPins;
 
     return SafeArea(
       top: false,
       child: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.cardBackground,
+        decoration: BoxDecoration(
+          color: AppColors.of(context).cardBackground,
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         padding: const EdgeInsets.only(
@@ -99,7 +93,7 @@ class _PinConfigurationDialogState extends State<PinConfigurationDialog> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: AppColors.of(context).border,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -111,13 +105,13 @@ class _PinConfigurationDialogState extends State<PinConfigurationDialog> {
                 children: [
                   Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'GPIO & Relay Pin Settings',
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primaryText,
+                            color: AppColors.of(context).primaryText,
                           ),
                         ),
                       ),
@@ -130,9 +124,9 @@ class _PinConfigurationDialogState extends State<PinConfigurationDialog> {
                   ),
                   Text(
                     board.name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.secondaryText,
+                      color: AppColors.of(context).secondaryText,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -145,7 +139,7 @@ class _PinConfigurationDialogState extends State<PinConfigurationDialog> {
                     description:
                         'Board default is GPIO ${board.defaultBuiltinLedPin}',
                     currentPin: _builtinLedPin,
-                    pins: getDropdownPins(_builtinLedPin),
+                    pins: outputs,
                     icon: Icons.lightbulb_rounded,
                     onChanged: (p) => setState(() => _builtinLedPin = p),
                   ),
@@ -159,7 +153,7 @@ class _PinConfigurationDialogState extends State<PinConfigurationDialog> {
                     label: 'Relay Channel 1',
                     description: 'ON: A   •   OFF: a',
                     currentPin: _relay1Pin,
-                    pins: getDropdownPins(_relay1Pin),
+                    pins: outputs,
                     icon: Icons.power_rounded,
                     onChanged: (p) => setState(() => _relay1Pin = p),
                   ),
@@ -169,7 +163,7 @@ class _PinConfigurationDialogState extends State<PinConfigurationDialog> {
                     label: 'Relay Channel 2',
                     description: 'ON: B   •   OFF: b',
                     currentPin: _relay2Pin,
-                    pins: getDropdownPins(_relay2Pin),
+                    pins: outputs,
                     icon: Icons.power_rounded,
                     onChanged: (p) => setState(() => _relay2Pin = p),
                   ),
@@ -179,7 +173,7 @@ class _PinConfigurationDialogState extends State<PinConfigurationDialog> {
                     label: 'Relay Channel 3',
                     description: 'ON: C   •   OFF: c',
                     currentPin: _relay3Pin,
-                    pins: getDropdownPins(_relay3Pin),
+                    pins: outputs,
                     icon: Icons.power_rounded,
                     onChanged: (p) => setState(() => _relay3Pin = p),
                   ),
@@ -189,7 +183,7 @@ class _PinConfigurationDialogState extends State<PinConfigurationDialog> {
                     label: 'Relay Channel 4',
                     description: 'ON: D   •   OFF: d',
                     currentPin: _relay4Pin,
-                    pins: getDropdownPins(_relay4Pin),
+                    pins: outputs,
                     icon: Icons.power_rounded,
                     onChanged: (p) => setState(() => _relay4Pin = p),
                   ),
@@ -197,76 +191,76 @@ class _PinConfigurationDialogState extends State<PinConfigurationDialog> {
                   const SizedBox(height: 16),
 
                   // 3. Default PWM Pin
-                  _buildPinSectionTitle('Default PWM Duty Cycle Pin'),
-                  _buildPinSelectorTile(
-                    board: board,
-                    label: 'Primary PWM Pin',
-                    description: 'Used for motor speed / LED dimming',
-                    currentPin: _pwmPin,
-                    pins: board.pwmPins.contains(_pwmPin)
-                        ? board.pwmPins
-                        : (List<int>.from(board.pwmPins)
-                            ..add(_pwmPin)
-                            ..sort()),
-                    icon: Icons.tune_rounded,
-                    onChanged: (p) => setState(() => _pwmPin = p),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // 4. Non-Addressable RGB LED Pins (4 legs: R, G, B + Common)
-                  _buildPinSectionTitle('4-pin RGB LED'),
-                  _buildPinSelectorTile(
-                    board: board,
-                    label: 'Red Channel (Leg 1)',
-                    description: 'PWM / GPIO pin for Red diode',
-                    currentPin: _rgbRedPin,
-                    pins: getDropdownPins(_rgbRedPin),
-                    icon: Icons.palette_outlined,
-                    onChanged: (p) => setState(() => _rgbRedPin = p),
-                  ),
-                  const SizedBox(height: 8),
-                  _buildPinSelectorTile(
-                    board: board,
-                    label: 'Green Channel (Leg 3)',
-                    description: 'PWM / GPIO pin for Green diode',
-                    currentPin: _rgbGreenPin,
-                    pins: getDropdownPins(_rgbGreenPin),
-                    icon: Icons.palette_outlined,
-                    onChanged: (p) => setState(() => _rgbGreenPin = p),
-                  ),
-                  const SizedBox(height: 8),
-                  _buildPinSelectorTile(
-                    board: board,
-                    label: 'Blue Channel (Leg 4)',
-                    description: 'PWM / GPIO pin for Blue diode',
-                    currentPin: _rgbBluePin,
-                    pins: getDropdownPins(_rgbBluePin),
-                    icon: Icons.palette_outlined,
-                    onChanged: (p) => setState(() => _rgbBluePin = p),
-                  ),
-                  const SizedBox(height: 10),
-
-                  // Common Anode vs Common Cathode switch
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
+                  if (pwmPins.isNotEmpty) ...[
+                    _buildPinSectionTitle('PWM output'),
+                    _buildPinSelectorTile(
+                      board: board,
+                      label: 'Primary PWM Pin',
+                      description: 'Used for motor speed / LED dimming',
+                      currentPin: _pwmPin,
+                      pins: pwmPins,
+                      icon: Icons.tune_rounded,
+                      onChanged: (p) => setState(() => _pwmPin = p),
                     ),
-                    decoration: BoxDecoration(
-                      color: AppColors.appBackground,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.border, width: 1),
+                    const SizedBox(height: 16),
+                  ],
+                  if (pwmPins.length >= 3) ...[
+                    _buildPinSectionTitle('4-pin RGB LED'),
+                    _buildPinSelectorTile(
+                      board: board,
+                      label: 'Red Channel (Leg 1)',
+                      description: 'PWM / GPIO pin for Red diode',
+                      currentPin: _rgbRedPin,
+                      pins: pwmPins,
+                      icon: Icons.palette_outlined,
+                      onChanged: (p) => setState(() => _rgbRedPin = p),
                     ),
-                    child: CustomSwitchTile(
-                      value: _isCommonAnode,
-                      onChanged: (v) => setState(() => _isCommonAnode = v),
-                      title: 'Common Leg Polarity',
-                      subTitle: _isCommonAnode
-                          ? 'Common Anode (+VCC / Inverted PWM)'
-                          : 'Common Cathode (GND / Normal PWM)',
+                    const SizedBox(height: 8),
+                    _buildPinSelectorTile(
+                      board: board,
+                      label: 'Green Channel (Leg 3)',
+                      description: 'PWM / GPIO pin for Green diode',
+                      currentPin: _rgbGreenPin,
+                      pins: pwmPins,
+                      icon: Icons.palette_outlined,
+                      onChanged: (p) => setState(() => _rgbGreenPin = p),
                     ),
-                  ),
+                    const SizedBox(height: 8),
+                    _buildPinSelectorTile(
+                      board: board,
+                      label: 'Blue Channel (Leg 4)',
+                      description: 'PWM / GPIO pin for Blue diode',
+                      currentPin: _rgbBluePin,
+                      pins: pwmPins,
+                      icon: Icons.palette_outlined,
+                      onChanged: (p) => setState(() => _rgbBluePin = p),
+                    ),
+                    const SizedBox(height: 10),
 
+                    // Common Anode vs Common Cathode switch
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.of(context).appBackground,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppColors.of(context).border,
+                          width: 1,
+                        ),
+                      ),
+                      child: CustomSwitchTile(
+                        value: _isCommonAnode,
+                        onChanged: (v) => setState(() => _isCommonAnode = v),
+                        title: 'Common Leg Polarity',
+                        subTitle: _isCommonAnode
+                            ? 'Common Anode (+VCC / Inverted PWM)'
+                            : 'Common Cathode (GND / Normal PWM)',
+                      ),
+                    ),
+                  ],
                   if (board.builtinRgbPin != null) ...[
                     const SizedBox(height: 8),
                     Container(
@@ -275,9 +269,12 @@ class _PinConfigurationDialogState extends State<PinConfigurationDialog> {
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.appBackground,
+                        color: AppColors.of(context).appBackground,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.border, width: 1),
+                        border: Border.all(
+                          color: AppColors.of(context).border,
+                          width: 1,
+                        ),
                       ),
                       child: CustomSwitchTile(
                         value: _isRgbBuiltin,
@@ -295,7 +292,7 @@ class _PinConfigurationDialogState extends State<PinConfigurationDialog> {
             ),
 
             const SizedBox(height: 12),
-            const Divider(color: AppColors.border, height: 1),
+            Divider(color: AppColors.of(context).border, height: 1),
             const SizedBox(height: 12),
 
             // Bottom Action Buttons
@@ -304,7 +301,6 @@ class _PinConfigurationDialogState extends State<PinConfigurationDialog> {
                 Expanded(
                   child: CustomBtn(
                     onTap: () {
-                      bt.resetPinsToDefault();
                       setState(() {
                         _builtinLedPin = board.defaultBuiltinLedPin;
                         _relay1Pin = board.defaultRelayPins[0];
@@ -319,19 +315,19 @@ class _PinConfigurationDialogState extends State<PinConfigurationDialog> {
                         _isRgbBuiltin = board.builtinRgbPin != null;
                       });
                       AppToasting.showWarningToast(
-                        'Pins reset to board defaults',
+                        'Defaults selected. Tap Save pins to apply.',
                       );
                     },
                     text: 'Reset',
                     bgColor: Colors.transparent,
-                    borderColor: AppColors.border,
+                    borderColor: AppColors.of(context).border,
                     borderWidth: 1,
                     radius: 10,
                     height: 44,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.secondaryText,
+                      color: AppColors.of(context).secondaryText,
                     ),
                   ),
                 ),
@@ -382,10 +378,10 @@ class _PinConfigurationDialogState extends State<PinConfigurationDialog> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w700,
-          color: AppColors.primaryText,
+          color: AppColors.of(context).primaryText,
         ),
       ),
     );
@@ -398,7 +394,7 @@ class _PinConfigurationDialogState extends State<PinConfigurationDialog> {
     if (board.dacPins.contains(p)) tags.add('DAC');
     if (board.touchPins.contains(p)) tags.add('Touch');
     final tagText = tags.isNotEmpty ? ' [${tags.join(', ')}]' : '';
-    return 'GPIO $p$tagText';
+    return '${board.pinLabel(p)}$tagText';
   }
 
   Widget _buildPinSelectorTile({
@@ -413,9 +409,9 @@ class _PinConfigurationDialogState extends State<PinConfigurationDialog> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.appBackground,
+        color: AppColors.of(context).appBackground,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border, width: 1),
+        border: Border.all(color: AppColors.of(context).border, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -425,7 +421,7 @@ class _PinConfigurationDialogState extends State<PinConfigurationDialog> {
               Container(
                 padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
-                  color: AppColors.lightOrange,
+                  color: AppColors.of(context).lightOrange,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(icon, size: 18, color: AppColors.primaryOrange),
@@ -437,17 +433,17 @@ class _PinConfigurationDialogState extends State<PinConfigurationDialog> {
                   children: [
                     Text(
                       label,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primaryText,
+                        color: AppColors.of(context).primaryText,
                       ),
                     ),
                     Text(
                       description,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.secondaryText,
+                        color: AppColors.of(context).secondaryText,
                       ),
                     ),
                   ],
@@ -461,7 +457,7 @@ class _PinConfigurationDialogState extends State<PinConfigurationDialog> {
             value: currentPin,
             isExpanded: true,
             btnDecoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: AppColors.of(context).cardBackground,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: AppColors.primaryOrange, width: 1.2),
             ),
@@ -479,10 +475,10 @@ class _PinConfigurationDialogState extends State<PinConfigurationDialog> {
                 value: p,
                 child: Text(
                   _formatPinLabel(board, p),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primaryText,
+                    color: AppColors.of(context).primaryText,
                   ),
                 ),
               );

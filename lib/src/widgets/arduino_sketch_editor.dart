@@ -23,6 +23,15 @@ class ArduinoCodeController extends TextEditingController {
     'arduino': Color(0xFF7BDEC9),
   };
 
+  static const _lightColors = {
+    'comment': Color(0xFF566478),
+    'string': Color(0xFF276939),
+    'directive': Color(0xFF145F81),
+    'keyword': Color(0xFF6536A8),
+    'number': Color(0xFF9A4515),
+    'arduino': Color(0xFF0A635B),
+  };
+
   @override
   TextSpan buildTextSpan({
     required BuildContext context,
@@ -39,19 +48,22 @@ class ArduinoCodeController extends TextEditingController {
       );
     }
 
+    final colors = Theme.of(context).brightness == Brightness.dark
+        ? _colors
+        : _lightColors;
     final spans = <TextSpan>[];
     var start = 0;
     for (final match in _tokens.allMatches(text)) {
       if (match.start > start) {
         spans.add(TextSpan(text: text.substring(start, match.start)));
       }
-      final group = _colors.keys.firstWhere(
+      final group = colors.keys.firstWhere(
         (name) => match.namedGroup(name) != null,
       );
       spans.add(
         TextSpan(
           text: match.group(0),
-          style: TextStyle(color: _colors[group]),
+          style: TextStyle(color: colors[group]),
         ),
       );
       start = match.end;
@@ -307,15 +319,19 @@ class ArduinoSketchEditor extends StatefulWidget {
 }
 
 class _ArduinoSketchEditorState extends State<ArduinoSketchEditor> {
-  static const _editorColor = Color(0xFF161E2C);
-  static const _toolbarColor = Color(0xFF202B3D);
-  static const _borderColor = Color(0xFF313D51);
-  static const _codeColor = Color(0xFFEDF2FA);
-  static const _mutedColor = Color(0xFF9EACC0);
+  AppPalette get _palette => AppColors.of(context);
+  Color get _editorColor => _palette.cardBackground;
+  Color get _toolbarColor => _palette.surfaceMuted;
+  Color get _borderColor => _palette.border;
+  Color get _codeColor => _palette.primaryText;
+  Color get _mutedColor => _palette.secondaryText;
   static const _cursorWidth = 2.0;
-  static const _codeTop = 14.0;
-  static const _codeLeft = 12.0;
-  static const _codeRight = 18.0;
+  static const _codeInsetY = 8.0;
+  static const _codeLeft = 10.0;
+  static const _codeRight = 12.0;
+  static const _keyWidth = 36.0;
+  static const _keyHeight = 40.0;
+  static const _primaryKeyCount = 5;
 
   static const _keys = [
     (label: 'Tab', value: '\t', hint: 'Indent'),
@@ -341,6 +357,7 @@ class _ArduinoSketchEditorState extends State<ArduinoSketchEditor> {
   final _scroll = ScrollController();
   final _undo = UndoHistoryController();
   final _inputFormatter = _ArduinoCodeInputFormatter();
+  bool _showAllKeys = false;
 
   @override
   void initState() {
@@ -399,8 +416,8 @@ class _ArduinoSketchEditorState extends State<ArduinoSketchEditor> {
   }) => Tooltip(
     message: hint,
     child: SizedBox(
-      width: 42,
-      height: 42,
+      width: _keyWidth,
+      height: _keyHeight,
       child: CustomBtn(
         bgColor: _toolbarColor,
         borderWidth: 0,
@@ -415,15 +432,31 @@ class _ArduinoSketchEditorState extends State<ArduinoSketchEditor> {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final keysPerRow = math.max(1, ((constraints.maxWidth - 8) / 44).floor());
-      // The snippets control takes up to three key widths.
-      final shortcutRows = ((_keys.length + 5) / keysPerRow).ceil();
-      final roomForShortcuts = constraints.maxHeight >= shortcutRows * 44 + 64;
-      return _buildEditor(context, showShortcuts: roomForShortcuts);
+      final keysPerRow = math.max(
+        1,
+        ((constraints.maxWidth - 8) / (_keyWidth + 2)).floor(),
+      );
+      final primaryRows = ((_primaryKeyCount + 3) / keysPerRow).ceil();
+      // The snippets control uses three shortcut widths.
+      final extraRows = ((_keys.length - _primaryKeyCount + 3) / keysPerRow)
+          .ceil();
+      final primaryHeight = primaryRows * (_keyHeight + 2) + 8;
+      final expandedHeight = primaryHeight + extraRows * (_keyHeight + 2);
+      return _buildEditor(
+        context,
+        showPosition: constraints.maxHeight >= 64,
+        showShortcuts: constraints.maxHeight >= primaryHeight + 76,
+        canExpandShortcuts: constraints.maxHeight >= expandedHeight + 86,
+      );
     },
   );
 
-  Widget _buildEditor(BuildContext context, {required bool showShortcuts}) {
+  Widget _buildEditor(
+    BuildContext context, {
+    required bool showPosition,
+    required bool showShortcuts,
+    required bool canExpandShortcuts,
+  }) {
     final codeStyle = GoogleFonts.poppins(
       color: _codeColor,
       fontSize: 13,
@@ -446,50 +479,50 @@ class _ArduinoSketchEditorState extends State<ArduinoSketchEditor> {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final gutterWidth = math.min(
-                  textScaler.scale(44),
+                  textScaler.scale(35),
                   constraints.maxWidth / 4,
                 );
                 return Stack(
                   children: [
-                    Positioned(
-                      top: 0,
-                      right: _codeRight,
+                    Positioned.fill(
+                      top: _codeInsetY,
+                      bottom: _codeInsetY,
                       child: IgnorePointer(
                         child: ValueListenableBuilder(
                           valueListenable: widget.controller,
-                          builder: (context, value, child) {
-                            final offset = value.selection.isValid
-                                ? value.selection.extentOffset
-                                : 0;
-                            final line =
-                                '\n'
-                                    .allMatches(value.text.substring(0, offset))
-                                    .length +
-                                1;
-                            final column =
-                                offset -
-                                _ArduinoCodeInputFormatter.lineStart(
-                                  value.text,
-                                  offset,
-                                ) +
-                                1;
-                            return Text(
-                              'Ln $line, Col $column',
-                              textScaler: textScaler.clamp(maxScaleFactor: 1.2),
-                              style: GoogleFonts.poppins(
-                                color: _mutedColor,
-                                fontSize: 9,
-                                height: 1.2,
+                          builder: (context, value, child) => CustomPaint(
+                            painter: _LineNumbers(
+                              value: value,
+                              scroll: _scroll,
+                              gutterWidth: gutterWidth,
+                              activeLineBackground: _toolbarColor,
+                              activeLineNumber: _palette.warningAmber,
+                              // RenderEditable reserves the cursor and a 1 px gap.
+                              textWidth: math.max(
+                                0,
+                                constraints.maxWidth -
+                                    gutterWidth -
+                                    _codeLeft -
+                                    _codeRight -
+                                    _cursorWidth -
+                                    1,
                               ),
-                            );
-                          },
+                              codeStyle: codeStyle,
+                              numberStyle: codeStyle.copyWith(
+                                color: _mutedColor,
+                                fontSize: 11,
+                              ),
+                              strut: strut,
+                              textScaler: textScaler,
+                            ),
+                          ),
                         ),
                       ),
                     ),
                     Positioned.fill(
                       right: _codeRight,
-                      top: _codeTop,
-                      bottom: _codeTop,
+                      top: _codeInsetY,
+                      bottom: _codeInsetY,
                       left: gutterWidth + _codeLeft,
                       child: CallbackShortcuts(
                         bindings: {
@@ -554,50 +587,20 @@ class _ArduinoSketchEditorState extends State<ArduinoSketchEditor> {
                           textAlignVertical: TextAlignVertical.top,
                           style: codeStyle,
                           strutStyle: strut,
-                          cursorColor: AppColors.primaryOrange,
+                          cursorColor: _codeColor,
                           cursorWidth: _cursorWidth,
-                          decoration: InputDecoration.collapsed(
+                          cursorRadius: const Radius.circular(1),
+                          decoration: InputDecoration(
+                            isCollapsed: true,
                             hintText: 'Write Arduino code',
                             hintStyle: codeStyle.copyWith(color: _mutedColor),
                             filled: false,
                             border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            disabledBorder: InputBorder.none,
+                            contentPadding: EdgeInsets.zero,
                           ),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      left: 0,
-                      top: _codeTop,
-                      bottom: _codeTop,
-                      width: gutterWidth,
-                      child: IgnorePointer(
-                        child: ValueListenableBuilder(
-                          valueListenable: widget.controller,
-                          builder: (context, value, child) {
-                            return CustomPaint(
-                              painter: _LineNumbers(
-                                value: value,
-                                scroll: _scroll,
-                                // RenderEditable reserves the cursor and a 1 px gap.
-                                textWidth: math.max(
-                                  0,
-                                  constraints.maxWidth -
-                                      gutterWidth -
-                                      _codeLeft -
-                                      _codeRight -
-                                      _cursorWidth -
-                                      1,
-                                ),
-                                codeStyle: codeStyle,
-                                numberStyle: codeStyle.copyWith(
-                                  color: _mutedColor,
-                                  fontSize: 11,
-                                ),
-                                strut: strut,
-                                textScaler: textScaler,
-                              ),
-                            );
-                          },
                         ),
                       ),
                     ),
@@ -606,11 +609,43 @@ class _ArduinoSketchEditorState extends State<ArduinoSketchEditor> {
               },
             ),
           ),
-          if (showShortcuts) _buildKeyStrip(),
+          if (showPosition) _buildPosition(),
+          if (showShortcuts) _buildKeyStrip(canExpand: canExpandShortcuts),
         ],
       ),
     );
   }
+
+  Widget _buildPosition() => Container(
+    alignment: Alignment.centerRight,
+    padding: const EdgeInsets.fromLTRB(8, 3, 12, 3),
+    decoration: BoxDecoration(
+      border: Border(top: BorderSide(color: _borderColor)),
+    ),
+    child: ValueListenableBuilder(
+      valueListenable: widget.controller,
+      builder: (context, value, child) {
+        final offset = _ArduinoCodeInputFormatter.selectionOf(
+          value,
+        ).extentOffset;
+        final line =
+            '\n'.allMatches(value.text.substring(0, offset)).length + 1;
+        final column =
+            offset -
+            _ArduinoCodeInputFormatter.lineStart(value.text, offset) +
+            1;
+        return Text(
+          'Ln $line, Col $column',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textScaler: MediaQuery.textScalerOf(
+            context,
+          ).clamp(maxScaleFactor: 1.2),
+          style: GoogleFonts.poppins(color: _mutedColor, fontSize: 10),
+        );
+      },
+    ),
+  );
 
   Widget _quickKey(({String label, String value, String hint}) key) => _button(
     hint: key.hint,
@@ -629,68 +664,94 @@ class _ArduinoSketchEditorState extends State<ArduinoSketchEditor> {
     ),
   );
 
-  Widget _buildKeyStrip() => TextFieldTapRegion(
+  Widget _buildKeyStrip({required bool canExpand}) => TextFieldTapRegion(
     child: Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: _toolbarColor,
         border: Border(top: BorderSide(color: _borderColor)),
       ),
       padding: const EdgeInsets.fromLTRB(4, 3, 4, 4),
       child: ValueListenableBuilder(
         valueListenable: _undo,
-        builder: (_, history, _) => Wrap(
-          key: const ValueKey('arduino-editor-keys'),
-          spacing: 2,
-          runSpacing: 2,
-          crossAxisAlignment: WrapCrossAlignment.center,
+        builder: (_, history, _) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (final key in _keys.take(5)) _quickKey(key),
-            _button(
-              hint: 'Undo',
-              onTap: history.canUndo ? () => _restoreHistory(_undo.undo) : null,
-              child: const Icon(Icons.undo_rounded, size: 18),
-            ),
-            _button(
-              hint: 'Redo',
-              onTap: history.canRedo ? () => _restoreHistory(_undo.redo) : null,
-              child: const Icon(Icons.redo_rounded, size: 18),
-            ),
-            for (final key in _keys.skip(5)) _quickKey(key),
-            CustomDropdownBtn<_ArduinoSnippet>(
-              hint: Text(
-                'Snippets',
-                style: GoogleFonts.poppins(color: _codeColor, fontSize: 11),
-              ),
-              btnHeight: 42,
-              btnWidth: 112,
-              isExpanded: true,
-              icon: const Icon(
-                Icons.expand_more_rounded,
-                color: _codeColor,
-                size: 16,
-              ),
-              btnDecoration: BoxDecoration(
-                color: _toolbarColor,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              items: [
-                for (final snippet in _ArduinoSnippet.values)
-                  DropdownMenuItem(
-                    value: snippet,
-                    child: Text(
-                      snippet.label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.poppins(fontSize: 11),
+            Wrap(
+              key: const ValueKey('arduino-editor-keys'),
+              spacing: 2,
+              runSpacing: 2,
+              children: [
+                for (final key in _keys.take(_primaryKeyCount)) _quickKey(key),
+                _button(
+                  hint: 'Undo',
+                  onTap: history.canUndo
+                      ? () => _restoreHistory(_undo.undo)
+                      : null,
+                  child: const Icon(Icons.undo_rounded, size: 18),
+                ),
+                _button(
+                  hint: 'Redo',
+                  onTap: history.canRedo
+                      ? () => _restoreHistory(_undo.redo)
+                      : null,
+                  child: const Icon(Icons.redo_rounded, size: 18),
+                ),
+                if (canExpand)
+                  _button(
+                    hint: _showAllKeys ? 'Fewer shortcuts' : 'More shortcuts',
+                    onTap: () => setState(() => _showAllKeys = !_showAllKeys),
+                    child: Icon(
+                      _showAllKeys ? Icons.expand_more : Icons.more_horiz,
+                      size: 20,
                     ),
                   ),
               ],
-              onChanged: widget.readOnly ? null : _insertSnippet,
             ),
+            if (canExpand && _showAllKeys) ...[
+              Divider(color: _borderColor, height: 3),
+              Wrap(
+                spacing: 2,
+                runSpacing: 2,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  for (final key in _keys.skip(_primaryKeyCount))
+                    _quickKey(key),
+                  _buildSnippets(),
+                ],
+              ),
+            ],
           ],
         ),
       ),
     ),
+  );
+
+  Widget _buildSnippets() => CustomDropdownBtn<_ArduinoSnippet>(
+    hint: Text(
+      'Snippets',
+      style: GoogleFonts.poppins(color: _codeColor, fontSize: 11),
+    ),
+    btnHeight: 42,
+    btnWidth: 112,
+    isExpanded: true,
+    icon: Icon(Icons.expand_more_rounded, color: _codeColor, size: 16),
+    btnDecoration: BoxDecoration(
+      color: _toolbarColor,
+      borderRadius: BorderRadius.circular(6),
+    ),
+    items: [
+      for (final snippet in _ArduinoSnippet.values)
+        DropdownMenuItem(
+          value: snippet,
+          child: Text(
+            snippet.label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.poppins(fontSize: 11),
+          ),
+        ),
+    ],
+    onChanged: widget.readOnly ? null : _insertSnippet,
   );
 }
 
@@ -698,6 +759,9 @@ class _LineNumbers extends CustomPainter {
   _LineNumbers({
     required this.value,
     required this.scroll,
+    required this.gutterWidth,
+    required this.activeLineBackground,
+    required this.activeLineNumber,
     required this.textWidth,
     required this.codeStyle,
     required this.numberStyle,
@@ -707,6 +771,9 @@ class _LineNumbers extends CustomPainter {
 
   final TextEditingValue value;
   final ScrollController scroll;
+  final double gutterWidth;
+  final Color activeLineBackground;
+  final Color activeLineNumber;
   final double textWidth;
   final TextStyle codeStyle;
   final TextStyle numberStyle;
@@ -714,6 +781,7 @@ class _LineNumbers extends CustomPainter {
   final TextScaler textScaler;
   late final List<double> _lineTops;
   late final double _lineHeight;
+  late final double _textHeight;
   bool _hasLayout = false;
 
   void _layout() {
@@ -734,6 +802,7 @@ class _LineNumbers extends CustomPainter {
             first,
     ];
     _lineHeight = code.preferredLineHeight;
+    _textHeight = code.height;
     code.dispose();
     _hasLayout = true;
   }
@@ -755,10 +824,18 @@ class _LineNumbers extends CustomPainter {
     );
     canvas.save();
     canvas.clipRect(Offset.zero & size);
+    final activeTop = _lineTops[activeLine];
+    final activeBottom = activeLine + 1 < _lineTops.length
+        ? _lineTops[activeLine + 1]
+        : math.max(_textHeight, activeTop + _lineHeight);
+    canvas.drawRect(
+      Rect.fromLTRB(0, activeTop - offset, size.width, activeBottom - offset),
+      Paint()..color = activeLineBackground,
+    );
     canvas.drawLine(
-      Offset(size.width - 0.5, 0),
-      Offset(size.width - 0.5, size.height),
-      Paint()..color = _ArduinoSketchEditorState._borderColor,
+      Offset(gutterWidth - 0.5, 0),
+      Offset(gutterWidth - 0.5, size.height),
+      Paint()..color = numberStyle.color!.withAlpha(80),
     );
     for (var index = 0; index < _lineTops.length; index++) {
       final top = _lineTops[index] - offset;
@@ -767,14 +844,14 @@ class _LineNumbers extends CustomPainter {
       number.text = TextSpan(
         text: '${index + 1}',
         style: index == activeLine
-            ? numberStyle.copyWith(color: AppColors.secondaryOrange)
+            ? numberStyle.copyWith(color: activeLineNumber)
             : numberStyle,
       );
       number.layout();
       number.paint(
         canvas,
         Offset(
-          size.width - number.width - 7,
+          gutterWidth - number.width - 7,
           top + (_lineHeight - number.height) / 2,
         ),
       );

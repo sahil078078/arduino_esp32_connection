@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../constants/constant.dart';
+import '../theme/app_colors.dart';
 import '../helper/app_text_style.dart';
 import 'custom_rich_text.dart';
 
@@ -54,7 +55,7 @@ class CustomFormField extends StatelessWidget {
     this.suffix,
     this.obscureText = false,
     this.isRequiredMark = false,
-    this.fillColor = Colors.white,
+    this.fillColor,
     this.isUnderlineBorder = false,
     this.borderColor = const Color(0xff8f4c38),
     this.textAlign = TextAlign.start,
@@ -81,6 +82,7 @@ class CustomFormField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -95,11 +97,11 @@ class CustomFormField extends StatelessWidget {
                   titleStyle ??
                   AppTextStyle.medium.copyWith(
                     fontSize: 13,
-                    color: Constants.instance.black,
+                    color: palette.primaryText,
                   ),
               style2: AppTextStyle.medium.copyWith(
                 fontSize: 15,
-                color: Constants.instance.red,
+                color: palette.errorRed,
               ),
             ),
           ),
@@ -125,10 +127,10 @@ class CustomFormField extends StatelessWidget {
               style ??
               AppTextStyle.medium.copyWith(
                 fontSize: 13,
-                color: Constants.instance.primary,
+                color: palette.primaryText,
               ),
           decoration: InputDecoration(
-            fillColor: fillColor,
+            fillColor: fillColor ?? palette.cardBackground,
             filled: fillColor != null,
             prefixIcon: prefix,
             suffixIcon: suffix == null ? null : Center(child: suffix),
@@ -148,40 +150,31 @@ class CustomFormField extends StatelessWidget {
             hintText: hintText,
             hintMaxLines: 1,
             hintStyle: AppTextStyle.regular.copyWith(
-              color: Constants.instance.greyShade700,
+              color: palette.secondaryText,
               fontSize: 12,
             ),
             border: isUnderlineBorder
-                ? _underlineBorder(
-                    width: 0.75,
-                    color: Constants.instance.greyShade500,
-                  )
-                : _border(width: 0.75, color: Constants.instance.greyShade500),
+                ? _underlineBorder(width: 0.75, color: palette.secondaryText)
+                : _border(width: 0.75, color: palette.secondaryText),
             focusedBorder: isUnderlineBorder
                 ? _underlineBorder(color: borderColor, width: 1)
                 : _border(color: borderColor, width: 1),
             disabledBorder: isUnderlineBorder
-                ? _underlineBorder(
-                    width: 0.5,
-                    color: Constants.instance.greyShade300,
-                  )
-                : _border(width: 0.5, color: Constants.instance.greyShade300),
+                ? _underlineBorder(width: 0.5, color: palette.border)
+                : _border(width: 0.5, color: palette.border),
             enabledBorder: isUnderlineBorder
-                ? _underlineBorder(
-                    width: 0.75,
-                    color: Constants.instance.greyShade500,
-                  )
-                : _border(width: 0.75, color: Constants.instance.greyShade500),
+                ? _underlineBorder(width: 0.75, color: palette.secondaryText)
+                : _border(width: 0.75, color: palette.secondaryText),
             errorBorder: isUnderlineBorder
-                ? _underlineBorder(width: 0.45, color: Constants.instance.red)
-                : _border(width: 0.45, color: Constants.instance.red),
+                ? _underlineBorder(width: 0.45, color: palette.errorRed)
+                : _border(width: 0.45, color: palette.errorRed),
             focusedErrorBorder: isUnderlineBorder
-                ? _underlineBorder(width: 0.75, color: Constants.instance.red)
-                : _border(width: 0.75, color: Constants.instance.red),
+                ? _underlineBorder(width: 0.75, color: palette.errorRed)
+                : _border(width: 0.75, color: palette.errorRed),
             errorMaxLines: 3,
-            errorStyle: AppTextStyle.light.copyWith(
+            errorStyle: AppTextStyle.regular.copyWith(
               fontSize: 12,
-              color: Constants.instance.red,
+              color: palette.errorRed,
             ),
           ),
         ),

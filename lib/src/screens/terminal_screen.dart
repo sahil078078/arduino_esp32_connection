@@ -53,24 +53,24 @@ class _TerminalScreenState extends State<TerminalScreen> {
         }
 
         return Scaffold(
-          backgroundColor: AppColors.appBackground,
+          backgroundColor: AppColors.of(context).appBackground,
           appBar: AppBar(
-            backgroundColor: AppColors.cardBackground,
+            backgroundColor: AppColors.of(context).cardBackground,
             elevation: 0,
             scrolledUnderElevation: 1,
             surfaceTintColor: Colors.transparent,
-            bottom: const PreferredSize(
+            bottom: PreferredSize(
               preferredSize: Size.fromHeight(1),
-              child: Divider(color: AppColors.border, height: 1),
+              child: Divider(color: AppColors.of(context).border, height: 1),
             ),
             title: Text(
               bt.connectionMedium == ConnectionMedium.wifi
                   ? 'WiFi Terminal'
                   : 'Serial Terminal',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                color: AppColors.primaryText,
+                color: AppColors.of(context).primaryText,
                 letterSpacing: -0.2,
               ),
             ),
@@ -84,7 +84,7 @@ class _TerminalScreenState extends State<TerminalScreen> {
                   size: 20,
                   color: bt.autoScroll
                       ? AppColors.primaryOrange
-                      : AppColors.secondaryText,
+                      : AppColors.of(context).secondaryText,
                 ),
                 tooltip: bt.autoScroll
                     ? 'Auto-scroll ON'
@@ -94,7 +94,7 @@ class _TerminalScreenState extends State<TerminalScreen> {
                 onPressed: () => bt.clearLogs(),
                 icon: const Icon(Icons.delete_outline_rounded, size: 20),
                 tooltip: 'Clear Output',
-                color: AppColors.secondaryText,
+                color: AppColors.of(context).secondaryText,
               ),
               const SizedBox(width: 8),
             ],
@@ -103,7 +103,7 @@ class _TerminalScreenState extends State<TerminalScreen> {
             children: [
               // Top Status Bar
               Container(
-                color: AppColors.cardBackground,
+                color: AppColors.of(context).cardBackground,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 8,
@@ -125,10 +125,10 @@ class _TerminalScreenState extends State<TerminalScreen> {
                               bt.connectedDevice?.name ?? 'No device connected',
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.primaryText,
+                                color: AppColors.of(context).primaryText,
                               ),
                             ),
                           ),
@@ -143,19 +143,19 @@ class _TerminalScreenState extends State<TerminalScreen> {
                   ],
                 ),
               ),
-              const Divider(color: AppColors.border, height: 1),
+              Divider(color: AppColors.of(context).border, height: 1),
 
               // Terminal Output Area
               Expanded(
                 child: Container(
-                  color: AppColors.cardBackground,
+                  color: AppColors.of(context).cardBackground,
                   child: bt.messages.isEmpty
-                      ? const Center(
+                      ? Center(
                           child: Text(
                             'Terminal ready. Data sent or received will appear here.',
                             style: TextStyle(
                               fontSize: 13,
-                              color: AppColors.secondaryText,
+                              color: AppColors.of(context).secondaryText,
                             ),
                           ),
                         )
@@ -174,7 +174,7 @@ class _TerminalScreenState extends State<TerminalScreen> {
                 ),
               ),
 
-              const Divider(color: AppColors.border, height: 1),
+              Divider(color: AppColors.of(context).border, height: 1),
 
               // Bottom Input Bar
               Container(
@@ -182,7 +182,7 @@ class _TerminalScreenState extends State<TerminalScreen> {
                   horizontal: 12,
                   vertical: 10,
                 ),
-                color: AppColors.cardBackground,
+                color: AppColors.of(context).cardBackground,
                 child: SafeArea(
                   top: false,
                   child: Row(
@@ -192,10 +192,10 @@ class _TerminalScreenState extends State<TerminalScreen> {
                           controller: _inputController,
                           focusNode: _focusNode,
                           enabled: bt.isConnected,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontFamily: 'monospace',
-                            color: AppColors.primaryText,
+                            color: AppColors.of(context).primaryText,
                           ),
                           decoration: InputDecoration(
                             hintText: bt.isConnected
@@ -206,7 +206,7 @@ class _TerminalScreenState extends State<TerminalScreen> {
                               vertical: 12,
                             ),
                             filled: true,
-                            fillColor: AppColors.surfaceMuted,
+                            fillColor: AppColors.of(context).surfaceMuted,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
                               borderSide: BorderSide.none,
@@ -253,17 +253,19 @@ class _TerminalScreenState extends State<TerminalScreen> {
         children: [
           Text(
             msg.formattedTime,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontFamily: 'monospace',
-              color: AppColors.secondaryText,
+              color: AppColors.of(context).secondaryText,
             ),
           ),
           const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
             decoration: BoxDecoration(
-              color: msg.isTx ? AppColors.lightOrange : AppColors.lightGreen,
+              color: msg.isTx
+                  ? AppColors.of(context).lightOrange
+                  : AppColors.of(context).lightGreen,
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
@@ -274,7 +276,7 @@ class _TerminalScreenState extends State<TerminalScreen> {
                 fontFamily: 'monospace',
                 color: msg.isTx
                     ? AppColors.primaryOrange
-                    : AppColors.successGreen,
+                    : AppColors.of(context).successGreen,
               ),
             ),
           ),
@@ -282,10 +284,10 @@ class _TerminalScreenState extends State<TerminalScreen> {
           Expanded(
             child: SelectableText(
               msg.content,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontFamily: 'monospace',
-                color: AppColors.primaryText,
+                color: AppColors.of(context).primaryText,
                 height: 1.35,
               ),
             ),

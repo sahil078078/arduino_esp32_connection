@@ -8,14 +8,15 @@ import 'package:path_provider/path_provider.dart';
 import '../models/arduino_workbench_model.dart';
 
 class ArduinoSketchStore {
+  final String _fileName;
   Future<void> _pending = Future<void>.value();
+
+  ArduinoSketchStore([this._fileName = 'workbench-sketches.json']);
 
   Future<File> _file() async {
     final directory = await getApplicationSupportDirectory();
     await directory.create(recursive: true);
-    return File(
-      '${directory.path}${Platform.pathSeparator}workbench-sketches.json',
-    );
+    return File('${directory.path}${Platform.pathSeparator}$_fileName');
   }
 
   Future<JsonObject?> load() async {

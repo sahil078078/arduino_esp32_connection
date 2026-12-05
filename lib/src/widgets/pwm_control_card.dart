@@ -29,12 +29,12 @@ class PwmControlCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: AppColors.of(context).cardBackground,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: pwmValue > 0
               ? AppColors.primaryOrange.withAlpha(90)
-              : AppColors.border,
+              : AppColors.of(context).border,
           width: 1,
         ),
       ),
@@ -52,8 +52,8 @@ class PwmControlCard extends StatelessWidget {
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         color: pwmValue > 0
-                            ? AppColors.lightOrange
-                            : AppColors.surfaceMuted,
+                            ? AppColors.of(context).lightOrange
+                            : AppColors.of(context).surfaceMuted,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Icon(
@@ -61,11 +61,11 @@ class PwmControlCard extends StatelessWidget {
                         size: 20,
                         color: pwmValue > 0
                             ? AppColors.primaryOrange
-                            : AppColors.secondaryText,
+                            : AppColors.of(context).secondaryText,
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -75,7 +75,7 @@ class PwmControlCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.primaryText,
+                              color: AppColors.of(context).primaryText,
                             ),
                           ),
                           Text(
@@ -83,7 +83,7 @@ class PwmControlCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 11,
-                              color: AppColors.secondaryText,
+                              color: AppColors.of(context).secondaryText,
                             ),
                           ),
                         ],
@@ -99,26 +99,37 @@ class PwmControlCard extends StatelessWidget {
                     ? pwmPin
                     : (availablePins.isNotEmpty ? availablePins.first : pwmPin),
                 btnDecoration: BoxDecoration(
-                  color: AppColors.surfaceMuted,
+                  color: AppColors.of(context).surfaceMuted,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.border, width: 1),
+                  border: Border.all(
+                    color: AppColors.of(context).border,
+                    width: 1,
+                  ),
                 ),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                icon: const Icon(Icons.arrow_drop_down,
-                    color: AppColors.secondaryText, size: 20),
-                items: (Set<int>.from(availablePins)..add(pwmPin)).toList().map((p) {
-                  return DropdownMenuItem<int>(
-                    value: p,
-                    child: Text(
-                      'GPIO $p',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primaryText,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 2,
+                ),
+                icon: Icon(
+                  Icons.arrow_drop_down,
+                  color: AppColors.of(context).secondaryText,
+                  size: 20,
+                ),
+                items: (Set<int>.from(availablePins)..add(pwmPin)).toList().map(
+                  (p) {
+                    return DropdownMenuItem<int>(
+                      value: p,
+                      child: Text(
+                        'GPIO $p',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.of(context).primaryText,
+                        ),
                       ),
-                    ),
-                  );
-                }).toList(),
+                    );
+                  },
+                ).toList(),
                 onChanged: (p) {
                   if (p != null) onPinChanged(p);
                 },
@@ -127,7 +138,7 @@ class PwmControlCard extends StatelessWidget {
           ),
 
           const SizedBox(height: 14),
-          const Divider(color: AppColors.border, height: 1),
+          Divider(color: AppColors.of(context).border, height: 1),
           const SizedBox(height: 14),
 
           // Large Value Display
@@ -146,10 +157,12 @@ class PwmControlCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
-                  color: AppColors.lightOrange,
+                  color: AppColors.of(context).lightOrange,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
@@ -171,7 +184,7 @@ class PwmControlCard extends StatelessWidget {
           SliderTheme(
             data: SliderTheme.of(context).copyWith(
               activeTrackColor: AppColors.primaryOrange,
-              inactiveTrackColor: AppColors.border,
+              inactiveTrackColor: AppColors.of(context).border,
               thumbColor: AppColors.primaryOrange,
               overlayColor: AppColors.primaryOrange.withAlpha(40),
               trackHeight: 6,
@@ -193,11 +206,11 @@ class PwmControlCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _presetPill('0%', 0),
-              _presetPill('25%', 25),
-              _presetPill('50%', 50),
-              _presetPill('75%', 75),
-              _presetPill('100%', 100),
+              _presetPill(context, '0%', 0),
+              _presetPill(context, '25%', 25),
+              _presetPill(context, '50%', 50),
+              _presetPill(context, '75%', 75),
+              _presetPill(context, '100%', 100),
             ],
           ),
         ],
@@ -205,7 +218,7 @@ class PwmControlCard extends StatelessWidget {
     );
   }
 
-  Widget _presetPill(String label, int pct) {
+  Widget _presetPill(BuildContext context, String label, int pct) {
     final isSelected = ((pwmValue / 255) * 100).round() == pct;
 
     return InkWell(
@@ -214,10 +227,14 @@ class PwmControlCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.lightOrange : AppColors.surfaceMuted,
+          color: isSelected
+              ? AppColors.of(context).lightOrange
+              : AppColors.of(context).surfaceMuted,
           borderRadius: BorderRadius.circular(6),
           border: Border.all(
-            color: isSelected ? AppColors.primaryOrange : AppColors.border,
+            color: isSelected
+                ? AppColors.primaryOrange
+                : AppColors.of(context).border,
             width: 1,
           ),
         ),
@@ -226,7 +243,9 @@ class PwmControlCard extends StatelessWidget {
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: isSelected ? AppColors.primaryOrange : AppColors.primaryText,
+            color: isSelected
+                ? AppColors.primaryOrange
+                : AppColors.of(context).primaryText,
           ),
         ),
       ),

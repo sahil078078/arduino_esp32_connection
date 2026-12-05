@@ -13,15 +13,36 @@ internal fun ByteArray.le32At(index: Int): Int =
 
 internal data class EspFlashSegment(val address: Int, val data: ByteArray)
 
+internal enum class EspChip(val imageId: Int, val bootAddress: Int, val spiBase: Int) {
+    ESP32(0, 0x1000, 0x3ff42000),
+    S2(2, 0x1000, 0x3f402000),
+    C3(5, 0, 0x60002000),
+    S3(9, 0, 0x60002000),
+    C6(13, 0, 0x60003000),
+}
+
 internal class EspFlashImage private constructor(
-    val s3: Boolean,
+    val chip: EspChip,
     val segments: List<EspFlashSegment>,
     val declaredFlashSize: Int,
 ) {
     companion object {
         fun create(input: Map<Int, ByteArray>, s3: Boolean): EspFlashImage {
-            val bootAddress = if (s3) 0 else 0x1000
-            val expectedChip = if (s3) 9 else 0
+            return create(input, if (s3) EspChip.S3 else EspChip.ESP32)
+        }
+
+        fun forSerialUpload(input: Map<Int, ByteArray>): EspFlashImage {
+            val executable = input[APP_ADDRESS] ?: throw IllegalArgumentException("The ESP32 application image is missing.")
+            require(executable.size >= 24) { "The ESP32 application header is incomplete." }
+            val imageId = executable.u8At(12) or (executable.u8At(13) shl 8)
+            val chip = EspChip.entries.firstOrNull { it.imageId == imageId }
+                ?: throw IllegalArgumentException("Direct USB upload is unavailable for this ESP32 chip.")
+            return create(input, chip)
+        }
+
+        private fun create(input: Map<Int, ByteArray>, chip: EspChip): EspFlashImage {
+            val bootAddress = chip.bootAddress
+            val expectedChip = chip.imageId
             require(input.size in 1..4 && input.values.all { it.size in 1..MAX_FLASH_SIZE }) {
                 "Select the flash images produced by Verify for this ESP32 board."
             }
@@ -62,7 +83,7 @@ internal class EspFlashImage private constructor(
                 val end = writableEnds[address]
                 end != null && data.isNotEmpty() && data.size <= end - address
             }) { "ESP32 images contain invalid or overlapping flash addresses." }
-            return EspFlashImage(s3, parts.toSortedMap().map { EspFlashSegment(it.key, it.value) }, flashSize)
+            return EspFlashImage(chip, parts.toSortedMap().map { EspFlashSegment(it.key, it.value) }, flashSize)
         }
 
         private fun ByteArray.lengthWithoutFlashPadding(start: Int): Int {

@@ -18,7 +18,7 @@ class DeveloperInfoScreen extends StatelessWidget {
       label: 'sahil078078',
       url: DeveloperProfile.github,
       icon: Icons.code_rounded,
-      color: AppColors.primaryText,
+      color: null,
     ),
     (
       title: 'Stack Overflow',
@@ -83,7 +83,12 @@ class DeveloperInfoScreen extends StatelessWidget {
                                   ),
                                   leading: DecoratedBox(
                                     decoration: BoxDecoration(
-                                      color: link.color.withAlpha(22),
+                                      color:
+                                          (link.color ??
+                                                  AppColors.of(
+                                                    context,
+                                                  ).primaryText)
+                                              .withAlpha(22),
                                       borderRadius: BorderRadius.circular(9),
                                     ),
                                     child: Padding(
@@ -91,7 +96,9 @@ class DeveloperInfoScreen extends StatelessWidget {
                                       child: Icon(
                                         link.icon,
                                         size: 20,
-                                        color: link.color,
+                                        color:
+                                            link.color ??
+                                            AppColors.of(context).primaryText,
                                       ),
                                     ),
                                   ),
@@ -105,13 +112,15 @@ class DeveloperInfoScreen extends StatelessWidget {
                                     link.label,
                                     style: AppTextStyle.regular.copyWith(
                                       fontSize: 12,
-                                      color: AppColors.secondaryText,
+                                      color: AppColors.of(
+                                        context,
+                                      ).secondaryText,
                                     ),
                                   ),
-                                  trailing: const Icon(
+                                  trailing: Icon(
                                     Icons.open_in_new_rounded,
                                     size: 17,
-                                    color: AppColors.secondaryText,
+                                    color: AppColors.of(context).secondaryText,
                                   ),
                                   onTap: () => AppUrl.urlLaunch(url: link.url),
                                 ),
@@ -151,11 +160,14 @@ class _ProfileCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DecoratedBox(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [AppColors.lightOrange, AppColors.subtleOrange],
+                colors: [
+                  AppColors.of(context).lightOrange,
+                  AppColors.of(context).subtleOrange,
+                ],
               ),
             ),
             child: Padding(
@@ -178,7 +190,7 @@ class _ProfileCard extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: AppTextStyle.medium.copyWith(
                       fontSize: 13,
-                      color: AppColors.secondaryText,
+                      color: AppColors.of(context).secondaryText,
                     ),
                   ),
                 ],
@@ -194,24 +206,24 @@ class _ProfileCard extends StatelessWidget {
                   'Creator of the Arduino & ESP32 Controller',
                   style: AppTextStyle.regular.copyWith(
                     fontSize: 13,
-                    color: AppColors.secondaryText,
+                    color: AppColors.of(context).secondaryText,
                   ),
                 ),
                 const SizedBox(height: 12),
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    color: AppColors.appBackground,
+                    color: AppColors.of(context).appBackground,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: AppColors.of(context).border),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(12, 2, 4, 2),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.mail_outline_rounded,
                           size: 19,
-                          color: AppColors.secondaryText,
+                          color: AppColors.of(context).secondaryText,
                         ),
                         const SizedBox(width: 9),
                         Expanded(
@@ -266,7 +278,7 @@ class DeveloperAvatar extends StatelessWidget {
         height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: AppColors.cardBackground,
+          color: AppColors.of(context).cardBackground,
           border: Border.all(color: AppColors.primaryOrange.withAlpha(115)),
           borderRadius: BorderRadius.circular(size * .28),
         ),

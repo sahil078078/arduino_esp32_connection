@@ -785,7 +785,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        arduinoCompilerChannel?.onActivityResult(requestCode, resultCode)
+        arduinoCompilerChannel?.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQUEST_ENABLE_BT) {
             val isEnabled = (resultCode == Activity.RESULT_OK) || isAdapterEnabled()
             pendingEnableBtResult?.success(isEnabled)
@@ -805,7 +805,6 @@ class MainActivity : FlutterActivity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        arduinoCompilerChannel?.onRequestPermissionsResult(requestCode)
         if (requestCode == REQUEST_BT_PERMISSIONS) {
             val requests = pendingBluetoothPermissions.toList()
             pendingBluetoothPermissions.clear()

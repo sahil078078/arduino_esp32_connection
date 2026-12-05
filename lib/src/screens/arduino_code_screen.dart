@@ -40,6 +40,8 @@ class _ArduinoCodeScreenState extends State<ArduinoCodeScreen> {
           case BoardType.esp32S3:
             _selectedTab = CodeTab.esp32S3;
             break;
+          default:
+            break;
         }
       }
       _initialized = true;
@@ -1202,17 +1204,17 @@ void loop() {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.appBackground,
+      backgroundColor: AppColors.of(context).appBackground,
       appBar: AppBar(
-        backgroundColor: AppColors.cardBackground,
+        backgroundColor: AppColors.of(context).cardBackground,
         elevation: 0,
         scrolledUnderElevation: 1,
         surfaceTintColor: Colors.transparent,
-        bottom: const PreferredSize(
+        bottom: PreferredSize(
           preferredSize: Size.fromHeight(1),
-          child: Divider(color: AppColors.border, height: 1),
+          child: Divider(color: AppColors.of(context).border, height: 1),
         ),
-        title: const Row(
+        title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.code_rounded, color: AppColors.primaryOrange, size: 20),
@@ -1222,7 +1224,7 @@ void loop() {
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                color: AppColors.primaryText,
+                color: AppColors.of(context).primaryText,
                 letterSpacing: -0.2,
               ),
             ),
@@ -1236,9 +1238,9 @@ void loop() {
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: AppColors.of(context).cardBackground,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: AppColors.of(context).border),
             ),
             child: Row(
               children: [
@@ -1260,9 +1262,9 @@ void loop() {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: AppColors.of(context).cardBackground,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border, width: 1),
+              border: Border.all(color: AppColors.of(context).border, width: 1),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1273,10 +1275,10 @@ void loop() {
                     Expanded(
                       child: Text(
                         _currentBoardTitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primaryText,
+                          color: AppColors.of(context).primaryText,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -1324,17 +1326,20 @@ void loop() {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceMuted,
+                    color: AppColors.of(context).surfaceMuted,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.border, width: 1),
+                    border: Border.all(
+                      color: AppColors.of(context).border,
+                      width: 1,
+                    ),
                   ),
                   child: SelectableText(
                     _currentSketch,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'monospace',
                       fontSize: 11.5,
                       height: 1.4,
-                      color: AppColors.primaryText,
+                      color: AppColors.of(context).primaryText,
                     ),
                   ),
                 ),
@@ -1365,7 +1370,9 @@ void loop() {
             style: TextStyle(
               fontSize: 11.5,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-              color: isSelected ? Colors.white : AppColors.secondaryText,
+              color: isSelected
+                  ? Colors.white
+                  : AppColors.of(context).secondaryText,
             ),
           ),
         ),
@@ -1379,14 +1386,14 @@ void loop() {
         return Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.cardBackground,
+            color: AppColors.of(context).cardBackground,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border, width: 1),
+            border: Border.all(color: AppColors.of(context).border, width: 1),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Row(
+              Row(
                 children: [
                   Icon(
                     Icons.cable_rounded,
@@ -1399,7 +1406,7 @@ void loop() {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primaryText,
+                      color: AppColors.of(context).primaryText,
                     ),
                   ),
                 ],
@@ -1425,14 +1432,14 @@ void loop() {
         return Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.cardBackground,
+            color: AppColors.of(context).cardBackground,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border, width: 1),
+            border: Border.all(color: AppColors.of(context).border, width: 1),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Row(
+              Row(
                 children: [
                   Icon(
                     Icons.bluetooth_connected_rounded,
@@ -1445,7 +1452,7 @@ void loop() {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primaryText,
+                      color: AppColors.of(context).primaryText,
                     ),
                   ),
                 ],
@@ -1485,14 +1492,14 @@ void loop() {
         return Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.cardBackground,
+            color: AppColors.of(context).cardBackground,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border, width: 1),
+            border: Border.all(color: AppColors.of(context).border, width: 1),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Row(
+              Row(
                 children: [
                   Icon(
                     Icons.memory_rounded,
@@ -1505,7 +1512,7 @@ void loop() {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primaryText,
+                      color: AppColors.of(context).primaryText,
                     ),
                   ),
                 ],
@@ -1545,14 +1552,14 @@ void loop() {
         return Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.cardBackground,
+            color: AppColors.of(context).cardBackground,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border, width: 1),
+            border: Border.all(color: AppColors.of(context).border, width: 1),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Row(
+              Row(
                 children: [
                   Icon(
                     Icons.wifi_rounded,
@@ -1565,7 +1572,7 @@ void loop() {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primaryText,
+                      color: AppColors.of(context).primaryText,
                     ),
                   ),
                 ],
@@ -1618,19 +1625,19 @@ void loop() {
           ),
           Text(
             arrow,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11.5,
-              color: AppColors.secondaryText,
+              color: AppColors.of(context).secondaryText,
             ),
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               right,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w500,
-                color: AppColors.primaryText,
+                color: AppColors.of(context).primaryText,
               ),
             ),
           ),

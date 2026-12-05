@@ -19,7 +19,17 @@ class CharSenderCard extends StatefulWidget {
 class _CharSenderCardState extends State<CharSenderCard> {
   final TextEditingController _singleCharController = TextEditingController();
 
-  final List<String> _quickChars = ['0', '1', 'A', 'B', 'C', 'D', 'X', 'Y', 'Z'];
+  final List<String> _quickChars = [
+    '0',
+    '1',
+    'A',
+    'B',
+    'C',
+    'D',
+    'X',
+    'Y',
+    'Z',
+  ];
   final List<Map<String, dynamic>> _motionChars = [
     {'char': 'F', 'label': 'Forward', 'icon': Icons.arrow_upward_rounded},
     {'char': 'L', 'label': 'Left', 'icon': Icons.arrow_back_rounded},
@@ -47,9 +57,9 @@ class _CharSenderCardState extends State<CharSenderCard> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: AppColors.of(context).cardBackground,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border, width: 1),
+        border: Border.all(color: AppColors.of(context).border, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,7 +70,7 @@ class _CharSenderCardState extends State<CharSenderCard> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.lightOrange,
+                  color: AppColors.of(context).lightOrange,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(
@@ -70,7 +80,7 @@ class _CharSenderCardState extends State<CharSenderCard> {
                 ),
               ),
               const SizedBox(width: 10),
-              const Column(
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
@@ -78,14 +88,14 @@ class _CharSenderCardState extends State<CharSenderCard> {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primaryText,
+                      color: AppColors.of(context).primaryText,
                     ),
                   ),
                   Text(
                     'Instant single ASCII byte transmission',
                     style: TextStyle(
                       fontSize: 11,
-                      color: AppColors.secondaryText,
+                      color: AppColors.of(context).secondaryText,
                     ),
                   ),
                 ],
@@ -94,7 +104,7 @@ class _CharSenderCardState extends State<CharSenderCard> {
           ),
 
           const SizedBox(height: 14),
-          const Divider(color: AppColors.border, height: 1),
+          Divider(color: AppColors.of(context).border, height: 1),
           const SizedBox(height: 14),
 
           // Custom single char input row
@@ -107,22 +117,26 @@ class _CharSenderCardState extends State<CharSenderCard> {
                   maxLength: 1,
                   textAlign: TextAlign.center,
                   enabled: widget.isConnected,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     fontFamily: 'monospace',
-                    color: AppColors.primaryText,
+                    color: AppColors.of(context).primaryText,
                   ),
                   decoration: InputDecoration(
                     counterText: '',
                     hintText: 'A',
-                    hintStyle: const TextStyle(color: AppColors.mutedText),
+                    hintStyle: TextStyle(
+                      color: AppColors.of(context).mutedText,
+                    ),
                     contentPadding: const EdgeInsets.symmetric(vertical: 10),
                     filled: true,
-                    fillColor: AppColors.surfaceMuted,
+                    fillColor: AppColors.of(context).surfaceMuted,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppColors.border),
+                      borderSide: BorderSide(
+                        color: AppColors.of(context).border,
+                      ),
                     ),
                   ),
                   onSubmitted: (_) => _submitCustomChar(),
@@ -133,12 +147,20 @@ class _CharSenderCardState extends State<CharSenderCard> {
                 child: CustomBtn(
                   onTap: widget.isConnected ? _submitCustomChar : null,
                   text: 'Send Char',
-                  prefix: const Icon(Icons.send_rounded, size: 16, color: Colors.white),
+                  prefix: const Icon(
+                    Icons.send_rounded,
+                    size: 16,
+                    color: Colors.white,
+                  ),
                   bgColor: AppColors.primaryOrange,
                   borderColor: AppColors.primaryOrange,
                   radius: 10,
                   height: 48,
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ],
@@ -147,12 +169,12 @@ class _CharSenderCardState extends State<CharSenderCard> {
           const SizedBox(height: 14),
 
           // Quick Character Grid: '0', '1', 'A', 'B', 'C', 'D'
-          const Text(
+          Text(
             'Quick Character Keys',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: AppColors.secondaryText,
+              color: AppColors.of(context).secondaryText,
             ),
           ),
           const SizedBox(height: 8),
@@ -169,17 +191,20 @@ class _CharSenderCardState extends State<CharSenderCard> {
                   height: 40,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceMuted,
+                    color: AppColors.of(context).surfaceMuted,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.border, width: 1),
+                    border: Border.all(
+                      color: AppColors.of(context).border,
+                      width: 1,
+                    ),
                   ),
                   child: Text(
                     ch,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontFamily: 'monospace',
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primaryText,
+                      color: AppColors.of(context).primaryText,
                     ),
                   ),
                 ),
@@ -190,12 +215,12 @@ class _CharSenderCardState extends State<CharSenderCard> {
           const SizedBox(height: 14),
 
           // Direction / Bot Navigation Keys
-          const Text(
+          Text(
             'Robot Navigation Keys (F, B, L, R, S)',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: AppColors.secondaryText,
+              color: AppColors.of(context).secondaryText,
             ),
           ),
           const SizedBox(height: 8),
@@ -212,19 +237,21 @@ class _CharSenderCardState extends State<CharSenderCard> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: InkWell(
-                    onTap: widget.isConnected ? () => widget.onSendChar(ch) : null,
+                    onTap: widget.isConnected
+                        ? () => widget.onSendChar(ch)
+                        : null,
                     borderRadius: BorderRadius.circular(8),
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       decoration: BoxDecoration(
                         color: isStop
-                            ? AppColors.lightRed
-                            : AppColors.surfaceMuted,
+                            ? AppColors.of(context).lightRed
+                            : AppColors.of(context).surfaceMuted,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
                           color: isStop
-                              ? AppColors.errorRed.withAlpha(90)
-                              : AppColors.border,
+                              ? AppColors.of(context).errorRed.withAlpha(90)
+                              : AppColors.of(context).border,
                           width: 1,
                         ),
                       ),
@@ -235,7 +262,7 @@ class _CharSenderCardState extends State<CharSenderCard> {
                             icon,
                             size: 18,
                             color: isStop
-                                ? AppColors.errorRed
+                                ? AppColors.of(context).errorRed
                                 : AppColors.primaryOrange,
                           ),
                           const SizedBox(height: 2),
@@ -246,15 +273,15 @@ class _CharSenderCardState extends State<CharSenderCard> {
                               fontWeight: FontWeight.w700,
                               fontFamily: 'monospace',
                               color: isStop
-                                  ? AppColors.errorRed
-                                  : AppColors.primaryText,
+                                  ? AppColors.of(context).errorRed
+                                  : AppColors.of(context).primaryText,
                             ),
                           ),
                           Text(
                             label,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 9,
-                              color: AppColors.secondaryText,
+                              color: AppColors.of(context).secondaryText,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),

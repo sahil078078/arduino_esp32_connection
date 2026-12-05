@@ -45,12 +45,12 @@ class VoiceControlCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: AppColors.of(context).cardBackground,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: isListening
               ? AppColors.primaryOrange
-              : AppColors.border,
+              : AppColors.of(context).border,
           width: isListening ? 1.5 : 1,
         ),
         boxShadow: isListening
@@ -79,7 +79,7 @@ class VoiceControlCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: isListening
                             ? AppColors.primaryOrange
-                            : AppColors.lightOrange,
+                            : AppColors.of(context).lightOrange,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Icon(
@@ -91,7 +91,7 @@ class VoiceControlCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -101,7 +101,7 @@ class VoiceControlCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.primaryText,
+                              color: AppColors.of(context).primaryText,
                             ),
                           ),
                           Text(
@@ -109,7 +109,7 @@ class VoiceControlCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 11,
-                              color: AppColors.secondaryText,
+                              color: AppColors.of(context).secondaryText,
                             ),
                           ),
                         ],
@@ -122,16 +122,19 @@ class VoiceControlCard extends StatelessWidget {
 
               // Status Pill
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: isListening
                       ? AppColors.primaryOrange.withAlpha(20)
-                      : AppColors.surfaceMuted,
+                      : AppColors.of(context).surfaceMuted,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: isListening
                         ? AppColors.primaryOrange
-                        : AppColors.border,
+                        : AppColors.of(context).border,
                     width: 1,
                   ),
                 ),
@@ -145,7 +148,7 @@ class VoiceControlCard extends StatelessWidget {
                         shape: BoxShape.circle,
                         color: isListening
                             ? AppColors.primaryOrange
-                            : AppColors.secondaryText,
+                            : AppColors.of(context).secondaryText,
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -156,7 +159,7 @@ class VoiceControlCard extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                         color: isListening
                             ? AppColors.primaryOrange
-                            : AppColors.secondaryText,
+                            : AppColors.of(context).secondaryText,
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -173,9 +176,9 @@ class VoiceControlCard extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 14),
             decoration: BoxDecoration(
-              color: AppColors.appBackground,
+              color: AppColors.of(context).appBackground,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.border, width: 1),
+              border: Border.all(color: AppColors.of(context).border, width: 1),
             ),
             child: Column(
               children: [
@@ -190,13 +193,13 @@ class VoiceControlCard extends StatelessWidget {
                       color: isListening
                           ? AppColors.primaryOrange
                           : (isConnected
-                              ? AppColors.cardBackground
-                              : AppColors.surfaceMuted),
+                                ? AppColors.of(context).cardBackground
+                                : AppColors.of(context).surfaceMuted),
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: isConnected
                             ? AppColors.primaryOrange
-                            : AppColors.border,
+                            : AppColors.of(context).border,
                         width: isListening ? 3 : 2,
                       ),
                       boxShadow: isListening
@@ -220,8 +223,8 @@ class VoiceControlCard extends StatelessWidget {
                       color: isListening
                           ? Colors.white
                           : (isConnected
-                              ? AppColors.primaryOrange
-                              : AppColors.secondaryText),
+                                ? AppColors.primaryOrange
+                                : AppColors.of(context).secondaryText),
                       size: 32,
                     ),
                   ),
@@ -234,23 +237,23 @@ class VoiceControlCard extends StatelessWidget {
                   isListening
                       ? 'Listening... Speak now!'
                       : (lastVoiceSpoken.isNotEmpty
-                          ? 'Heard: "$lastVoiceSpoken"'
-                          : (isConnected
-                              ? 'Tap microphone & speak command'
-                              : 'Connect Bluetooth to use Voice Commands')),
+                            ? 'Heard: "$lastVoiceSpoken"'
+                            : (isConnected
+                                  ? 'Tap microphone & speak command'
+                                  : 'Connect Bluetooth to use Voice Commands')),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: isListening
                         ? FontWeight.w700
                         : (lastVoiceSpoken.isNotEmpty
-                            ? FontWeight.w600
-                            : FontWeight.w400),
+                              ? FontWeight.w600
+                              : FontWeight.w400),
                     color: isListening
                         ? AppColors.primaryOrange
                         : (lastVoiceSpoken.isNotEmpty
-                            ? AppColors.primaryText
-                            : AppColors.secondaryText),
+                              ? AppColors.of(context).primaryText
+                              : AppColors.of(context).secondaryText),
                   ),
                 ),
 
@@ -258,17 +261,22 @@ class VoiceControlCard extends StatelessWidget {
                 if (lastTransmittedCommand.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
-                      color: AppColors.lightOrange,
+                      color: AppColors.of(context).lightOrange,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.send_rounded,
-                            size: 12, color: AppColors.primaryOrange),
+                        const Icon(
+                          Icons.send_rounded,
+                          size: 12,
+                          color: AppColors.primaryOrange,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           'Arduino RX: "$lastTransmittedCommand"',
@@ -290,13 +298,20 @@ class VoiceControlCard extends StatelessWidget {
                   CustomBtn(
                     onTap: isConnected ? onOpenGoogleVoice : null,
                     text: 'Google Voice Input (100% Accurate AI)',
-                    prefix: const Icon(Icons.mic, size: 16, color: AppColors.primaryOrange),
-                    bgColor: AppColors.cardBackground,
+                    prefix: const Icon(
+                      Icons.mic,
+                      size: 16,
+                      color: AppColors.primaryOrange,
+                    ),
+                    bgColor: AppColors.of(context).cardBackground,
                     borderColor: AppColors.primaryOrange,
                     borderWidth: 1.2,
                     radius: 10,
                     height: 40,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -311,12 +326,12 @@ class VoiceControlCard extends StatelessWidget {
           const SizedBox(height: 14),
 
           // 3. Quick Keyword Preset Chips
-          const Text(
+          Text(
             'Quick Tap Presets (or speak any custom command):',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: AppColors.secondaryText,
+              color: AppColors.of(context).secondaryText,
             ),
           ),
           const SizedBox(height: 8),
@@ -326,8 +341,8 @@ class VoiceControlCard extends StatelessWidget {
             runSpacing: 6,
             children: _quickVoicePresets.map((preset) {
               return ActionChip(
-                backgroundColor: AppColors.cardBackground,
-                side: const BorderSide(color: AppColors.border, width: 1),
+                backgroundColor: AppColors.of(context).cardBackground,
+                side: BorderSide(color: AppColors.of(context).border, width: 1),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -338,10 +353,10 @@ class VoiceControlCard extends StatelessWidget {
                 ),
                 label: Text(
                   preset['label']!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primaryText,
+                    color: AppColors.of(context).primaryText,
                   ),
                 ),
                 onPressed: isConnected

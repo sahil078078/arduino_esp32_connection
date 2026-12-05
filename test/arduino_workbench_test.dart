@@ -44,21 +44,11 @@ class FakeLibraryStore extends ArduinoLibraryStore {
 class FakeCompiler extends ArduinoLocalCompiler {
   final verified = <({ArduinoSketch sketch, String board})>[];
   var configured = true;
-  var termuxInstalled = true;
-  var installRequests = 0;
 
   @override
-  Future<ArduinoCompilerStatus> status({String? fqbn}) async => !termuxInstalled
-      ? ArduinoCompilerStatus.termuxMissing
-      : configured
+  Future<ArduinoCompilerStatus> status({String? fqbn}) async => configured
       ? ArduinoCompilerStatus.ready
       : ArduinoCompilerStatus.setupRequired;
-
-  @override
-  Future<bool> installTermux() async {
-    installRequests++;
-    return termuxInstalled = true;
-  }
 
   @override
   Future<String> prepare({required String fqbn}) async {
@@ -167,44 +157,15 @@ Future<void> _openWorkbench(
 }
 
 void main() {
-  testWidgets('Code tools downloads Termux through the app setup flow', (
-    tester,
-  ) async {
-    final compiler = FakeCompiler()
-      ..termuxInstalled = false
-      ..configured = false;
-    await _openWorkbench(tester, MemorySketchStore(), FakePhoneUsb(), compiler);
+  testWidgets('Code tools reuses the installed board compiler', (tester) async {
+    final store = MemorySketchStore()..data = {'phone_board': _uno};
+    await _openWorkbench(tester, store, FakePhoneUsb(), FakeCompiler());
     await tester.tap(find.byTooltip('Code tools'));
     await tester.pumpAndSettle();
-    final install = find.text('Download & install Termux');
-    await tester.scrollUntilVisible(install.hitTestable(), 125);
-    await tester.pumpAndSettle();
-    await tester.tap(install);
-    await tester.pumpAndSettle();
-    expect(compiler.installRequests, 1);
-    expect(find.text('Termux already installed'), findsOneWidget);
-    expect(install, findsNothing);
-    expect(find.text('Copy command & open Termux'), findsOneWidget);
-  });
-
-  testWidgets('Code tools detects an existing Termux install on recheck', (
-    tester,
-  ) async {
-    final compiler = FakeCompiler()
-      ..termuxInstalled = false
-      ..configured = false;
-    await _openWorkbench(tester, MemorySketchStore(), FakePhoneUsb(), compiler);
-    await tester.tap(find.byTooltip('Code tools'));
-    await tester.pumpAndSettle();
-    final recheck = find.text('Already installed? Check again');
-    await tester.scrollUntilVisible(recheck.hitTestable(), 125);
-    await tester.pumpAndSettle();
-    compiler.termuxInstalled = true;
-    await tester.tap(recheck);
-    await tester.pumpAndSettle();
-    expect(compiler.installRequests, 0);
-    expect(find.text('Termux already installed'), findsOneWidget);
-    expect(find.text('Download & install Termux'), findsNothing);
+    final ready = find.text('Ready to verify and upload over USB.');
+    await tester.scrollUntilVisible(ready.hitTestable(), 125);
+    expect(ready, findsOneWidget);
+    expect(find.text('Set up compiler'), findsNothing);
   });
 
   testWidgets('Library Manager adds an installed header to the sketch once', (
@@ -304,7 +265,7 @@ void main() {
       await tester.tap(setup);
       await tester.pumpAndSettle();
       expect(compiler.configured, isTrue);
-      expect(find.text('Ready to verify on this phone.'), findsOneWidget);
+      expect(find.text('Ready to verify and upload over USB.'), findsOneWidget);
     },
   );
 
@@ -322,11 +283,32 @@ void main() {
       usb.changed.add(null);
       await tester.pumpAndSettle();
       expect(find.text(_device.name), findsOneWidget);
-      await tester.tap(find.byType(DropdownButton2<ArduinoBoard>));
+      await tester.tap(find.text('Choose a board'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('ESP32 DevKit V1').last);
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 260);
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(DropdownButton2<int>));
+      await tester.enterText(find.byType(TextFormField).last, 'olimex');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('No matching boards.'), findsOneWidget);
+      await tester.tap(find.byTooltip('Clear board search'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('No matching boards.'), findsNothing);
+      await tester.enterText(
+        find.byType(TextFormField).last,
+        'esp-32   devkit v1',
+      );
+      await tester.pumpAndSettle();
+      final board = find.text('ESP32 DevKit V1').last;
+      expect(tester.getBottomRight(board).dy, lessThan(568 - 260));
+      await tester.tap(board);
+      tester.view.resetViewInsets();
+      tester.view.physicalSize = const Size(360, 760);
+      await tester.pumpAndSettle();
+      final baud = find.byType(DropdownButton2<int>);
+      await tester.scrollUntilVisible(baud.hitTestable(), 100);
+      await tester.pumpAndSettle();
+      await tester.tap(baud);
       await tester.pumpAndSettle();
       await tester.tap(find.text('57600 baud').last);
       await tester.pumpAndSettle();

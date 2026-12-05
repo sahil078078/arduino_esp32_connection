@@ -7,11 +7,7 @@ class PinDialog extends StatefulWidget {
   final BluetoothDeviceModel device;
   final ValueChanged<String> onConnect;
 
-  const PinDialog({
-    super.key,
-    required this.device,
-    required this.onConnect,
-  });
+  const PinDialog({super.key, required this.device, required this.onConnect});
 
   @override
   State<PinDialog> createState() => _PinDialogState();
@@ -35,17 +31,17 @@ class _PinDialogState extends State<PinDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: AppColors.cardBackground,
+      backgroundColor: AppColors.of(context).cardBackground,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.border, width: 1),
+        side: BorderSide(color: AppColors.of(context).border, width: 1),
       ),
       title: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: AppColors.lightOrange,
+              color: AppColors.of(context).lightOrange,
               borderRadius: BorderRadius.circular(8),
             ),
             child: const Icon(
@@ -55,13 +51,13 @@ class _PinDialogState extends State<PinDialog> {
             ),
           ),
           const SizedBox(width: 10),
-          const Expanded(
+          Expanded(
             child: Text(
               'Bluetooth Pairing PIN',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: AppColors.primaryText,
+                color: AppColors.of(context).primaryText,
               ),
             ),
           ),
@@ -73,19 +69,19 @@ class _PinDialogState extends State<PinDialog> {
         children: [
           Text(
             'Device: ${widget.device.name}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: AppColors.primaryText,
+              color: AppColors.of(context).primaryText,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             widget.device.address,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontFamily: 'monospace',
-              color: AppColors.secondaryText,
+              color: AppColors.of(context).secondaryText,
             ),
           ),
           const SizedBox(height: 16),
@@ -93,25 +89,31 @@ class _PinDialogState extends State<PinDialog> {
             controller: _pinController,
             keyboardType: TextInputType.number,
             autofocus: true,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
               letterSpacing: 4,
-              color: AppColors.primaryText,
+              color: AppColors.of(context).primaryText,
             ),
             decoration: InputDecoration(
               labelText: 'Pairing Password / PIN',
               hintText: '1234 or 0000',
-              prefixIcon: const Icon(Icons.pin_rounded, color: AppColors.primaryOrange),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              prefixIcon: const Icon(
+                Icons.pin_rounded,
+                color: AppColors.primaryOrange,
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Standard PIN for HC-05 & HC-06 is usually 1234 or 0000.',
             style: TextStyle(
               fontSize: 11,
-              color: AppColors.secondaryText,
+              color: AppColors.of(context).secondaryText,
             ),
           ),
         ],
@@ -124,7 +126,11 @@ class _PinDialogState extends State<PinDialog> {
           borderColor: Colors.transparent,
           height: 36,
           padding: const EdgeInsets.symmetric(horizontal: 14),
-          style: const TextStyle(color: AppColors.secondaryText, fontSize: 13, fontWeight: FontWeight.w600),
+          style: TextStyle(
+            color: AppColors.of(context).secondaryText,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         CustomBtn(
           onTap: () {
@@ -138,7 +144,11 @@ class _PinDialogState extends State<PinDialog> {
           radius: 10,
           height: 38,
           padding: const EdgeInsets.symmetric(horizontal: 18),
-          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ],
     );

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import '../constants/constant.dart';
+import '../theme/app_colors.dart';
 import '../helper/app_text_style.dart';
 import 'custom_rich_text.dart';
 
@@ -79,7 +80,7 @@ class _CustomDropdownBtnState<T> extends State<CustomDropdownBtn<T>> {
                 widget.hintText!,
                 style: AppTextStyle.regular.copyWith(
                   fontSize: 12.5,
-                  color: Constants.instance.grey500,
+                  color: AppColors.of(context).secondaryText,
                 ),
               ));
     final height = math.max(
@@ -92,7 +93,7 @@ class _CustomDropdownBtnState<T> extends State<CustomDropdownBtn<T>> {
       underline: const SizedBox.shrink(),
       style: AppTextStyle.regular.copyWith(
         fontSize: 14,
-        color: Constants.instance.black,
+        color: AppColors.of(context).primaryText,
       ),
       buttonStyleData: ButtonStyleData(
         width: widget.btnWidth,
@@ -102,7 +103,7 @@ class _CustomDropdownBtnState<T> extends State<CustomDropdownBtn<T>> {
         decoration:
             widget.btnDecoration ??
             BoxDecoration(
-              color: Constants.instance.white,
+              color: AppColors.of(context).cardBackground,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: Constants.instance.primary, width: 1.2),
             ),
@@ -111,12 +112,12 @@ class _CustomDropdownBtnState<T> extends State<CustomDropdownBtn<T>> {
         icon: widget.icon ?? const Icon(Icons.expand_more_rounded),
         iconSize: 20,
         iconEnabledColor: Constants.instance.primary,
-        iconDisabledColor: Constants.instance.grey500,
+        iconDisabledColor: AppColors.of(context).secondaryText,
       ),
       dropdownStyleData: DropdownStyleData(
         maxHeight: widget.dropDownMaxHeight ?? 380,
         decoration: BoxDecoration(
-          color: Constants.instance.white,
+          color: AppColors.of(context).cardBackground,
           borderRadius: BorderRadius.circular(10),
         ),
       ),
@@ -166,11 +167,11 @@ class _CustomDropdownBtnState<T> extends State<CustomDropdownBtn<T>> {
                 widget.labelStyle ??
                 AppTextStyle.medium.copyWith(
                   fontSize: 13,
-                  color: Constants.instance.black,
+                  color: AppColors.of(context).primaryText,
                 ),
             style2: AppTextStyle.medium.copyWith(
               fontSize: 17,
-              color: Constants.instance.red,
+              color: AppColors.of(context).errorRed,
             ),
           ),
         ),

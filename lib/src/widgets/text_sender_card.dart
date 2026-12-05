@@ -26,7 +26,13 @@ class TextSenderCard extends StatefulWidget {
 class _TextSenderCardState extends State<TextSenderCard> {
   final TextEditingController _textController = TextEditingController();
 
-  final List<String> _quickMacros = ['PING', 'STATUS', 'START', 'STOP', 'RESET'];
+  final List<String> _quickMacros = [
+    'PING',
+    'STATUS',
+    'START',
+    'STOP',
+    'RESET',
+  ];
 
   @override
   void dispose() {
@@ -47,9 +53,9 @@ class _TextSenderCardState extends State<TextSenderCard> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: AppColors.of(context).cardBackground,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border, width: 1),
+        border: Border.all(color: AppColors.of(context).border, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,7 +70,7 @@ class _TextSenderCardState extends State<TextSenderCard> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: AppColors.lightOrange,
+                        color: AppColors.of(context).lightOrange,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Icon(
@@ -74,7 +80,7 @@ class _TextSenderCardState extends State<TextSenderCard> {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -84,7 +90,7 @@ class _TextSenderCardState extends State<TextSenderCard> {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.primaryText,
+                              color: AppColors.of(context).primaryText,
                             ),
                           ),
                           Text(
@@ -92,7 +98,7 @@ class _TextSenderCardState extends State<TextSenderCard> {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 11,
-                              color: AppColors.secondaryText,
+                              color: AppColors.of(context).secondaryText,
                             ),
                           ),
                         ],
@@ -107,25 +113,34 @@ class _TextSenderCardState extends State<TextSenderCard> {
                 value: widget.selectedLineEnding == '\r\n'
                     ? r'\r\n (CRLF)'
                     : widget.selectedLineEnding.isEmpty
-                        ? 'None'
-                        : r'\n (LF)',
+                    ? 'None'
+                    : r'\n (LF)',
                 btnDecoration: BoxDecoration(
-                  color: AppColors.surfaceMuted,
+                  color: AppColors.of(context).surfaceMuted,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.border, width: 1),
+                  border: Border.all(
+                    color: AppColors.of(context).border,
+                    width: 1,
+                  ),
                 ),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                icon: const Icon(Icons.arrow_drop_down,
-                    color: AppColors.secondaryText, size: 18),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 2,
+                ),
+                icon: Icon(
+                  Icons.arrow_drop_down,
+                  color: AppColors.of(context).secondaryText,
+                  size: 18,
+                ),
                 items: widget.lineEndingOptions.map((opt) {
                   return DropdownMenuItem<String>(
                     value: opt,
                     child: Text(
                       opt,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.primaryText,
+                        color: AppColors.of(context).primaryText,
                       ),
                     ),
                   );
@@ -138,7 +153,7 @@ class _TextSenderCardState extends State<TextSenderCard> {
           ),
 
           const SizedBox(height: 14),
-          const Divider(color: AppColors.border, height: 1),
+          Divider(color: AppColors.of(context).border, height: 1),
           const SizedBox(height: 14),
 
           // Text Field & Primary Orange Send Button
@@ -148,25 +163,29 @@ class _TextSenderCardState extends State<TextSenderCard> {
                 child: TextField(
                   controller: _textController,
                   enabled: widget.isConnected,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
-                    color: AppColors.primaryText,
+                    color: AppColors.of(context).primaryText,
                   ),
                   decoration: InputDecoration(
                     hintText: widget.isConnected
                         ? 'Type command (e.g. HELLO, SPEED:100)...'
                         : 'Connect Bluetooth to send text...',
-                    hintStyle: const TextStyle(
+                    hintStyle: TextStyle(
                       fontSize: 13,
-                      color: AppColors.secondaryText,
+                      color: AppColors.of(context).secondaryText,
                     ),
                     contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 12),
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
                     filled: true,
-                    fillColor: AppColors.surfaceMuted,
+                    fillColor: AppColors.of(context).surfaceMuted,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppColors.border),
+                      borderSide: BorderSide(
+                        color: AppColors.of(context).border,
+                      ),
                     ),
                   ),
                   onSubmitted: (_) => _submit(),
@@ -176,13 +195,21 @@ class _TextSenderCardState extends State<TextSenderCard> {
               CustomBtn(
                 onTap: widget.isConnected ? _submit : null,
                 text: 'Send',
-                suffix: const Icon(Icons.send_rounded, size: 15, color: Colors.white),
+                suffix: const Icon(
+                  Icons.send_rounded,
+                  size: 15,
+                  color: Colors.white,
+                ),
                 bgColor: AppColors.primaryOrange,
                 borderColor: AppColors.primaryOrange,
                 radius: 10,
                 height: 48,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
               ),
             ],
           ),
@@ -195,23 +222,30 @@ class _TextSenderCardState extends State<TextSenderCard> {
             runSpacing: 6,
             children: _quickMacros.map((macro) {
               return InkWell(
-                onTap: widget.isConnected ? () => widget.onSendText(macro) : null,
+                onTap: widget.isConnected
+                    ? () => widget.onSendText(macro)
+                    : null,
                 borderRadius: BorderRadius.circular(6),
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceMuted,
+                    color: AppColors.of(context).surfaceMuted,
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: AppColors.border, width: 1),
+                    border: Border.all(
+                      color: AppColors.of(context).border,
+                      width: 1,
+                    ),
                   ),
                   child: Text(
                     macro,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                       fontFamily: 'monospace',
-                      color: AppColors.primaryText,
+                      color: AppColors.of(context).primaryText,
                     ),
                   ),
                 ),

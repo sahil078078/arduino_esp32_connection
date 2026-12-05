@@ -1,6 +1,5 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import '../constants/constant.dart';
 import '../helper/app_text_style.dart';
 
 class CustomRichText extends StatelessWidget {
@@ -46,13 +45,6 @@ class CustomRichText extends StatelessWidget {
     this.padding,
   });
 
-  TextStyle get _style => AppTextStyle.regular.copyWith(
-    fontSize: 13.5,
-    color: Constants.instance.black,
-  );
-
-  TextStyle get _masterStyle => style ?? _style;
-
   @override
   Widget build(BuildContext context) {
     return Material(
@@ -70,43 +62,42 @@ class CustomRichText extends StatelessWidget {
               prefix ?? const SizedBox.shrink(),
               SizedBox(width: prefix != null ? prefixDistance : 0),
               Flexible(
-                child: RichText(
-                  textScaler: MediaQuery.textScalerOf(context),
+                child: Text.rich(
+                  TextSpan(
+                    children: <InlineSpan>[
+                      TextSpan(
+                        text: text1,
+                        style: style1,
+                        recognizer: TapGestureRecognizer()..onTap = onTap1,
+                      ),
+                      TextSpan(
+                        text: text2,
+                        style: style2,
+                        recognizer: TapGestureRecognizer()..onTap = onTap2,
+                      ),
+                      TextSpan(
+                        text: text3,
+                        style: style3,
+                        recognizer: TapGestureRecognizer()..onTap = onTap3,
+                      ),
+                      TextSpan(
+                        text: text4,
+                        style: style4,
+                        recognizer: TapGestureRecognizer()..onTap = onTap4,
+                      ),
+                      TextSpan(
+                        text: text5,
+                        style: style5,
+                        recognizer: TapGestureRecognizer()..onTap = onTap5,
+                      ),
+                    ],
+                  ),
+                  style: style ?? AppTextStyle.regular.copyWith(fontSize: 13.5),
                   maxLines: maxLines,
                   textAlign: textAlign,
                   overflow: maxLines == null
                       ? TextOverflow.clip
                       : TextOverflow.ellipsis,
-                  text: TextSpan(
-                    style: _masterStyle,
-                    children: <InlineSpan>[
-                      TextSpan(
-                        text: text1,
-                        style: style1 ?? _masterStyle,
-                        recognizer: TapGestureRecognizer()..onTap = onTap1,
-                      ),
-                      TextSpan(
-                        text: text2,
-                        style: style2 ?? _masterStyle,
-                        recognizer: TapGestureRecognizer()..onTap = onTap2,
-                      ),
-                      TextSpan(
-                        text: text3,
-                        style: style3 ?? _masterStyle,
-                        recognizer: TapGestureRecognizer()..onTap = onTap3,
-                      ),
-                      TextSpan(
-                        text: text4,
-                        style: style4 ?? _masterStyle,
-                        recognizer: TapGestureRecognizer()..onTap = onTap4,
-                      ),
-                      TextSpan(
-                        text: text5,
-                        style: style5 ?? _masterStyle,
-                        recognizer: TapGestureRecognizer()..onTap = onTap5,
-                      ),
-                    ],
-                  ),
                 ),
               ),
               SizedBox(width: suffix != null ? suffixDistance : 0),

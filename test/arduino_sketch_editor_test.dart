@@ -1,3 +1,5 @@
+import 'package:arduino_control_app/src/theme/app_colors.dart';
+import 'package:arduino_control_app/src/theme/app_theme.dart';
 import 'package:arduino_control_app/src/widgets/arduino_sketch_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +18,7 @@ void main() {
     addTearDown(focus.dispose);
     await tester.pumpWidget(
       MaterialApp(
+        theme: AppTheme.lightTheme,
         home: Scaffold(
           body: ArduinoSketchEditor(
             controller: source,
@@ -29,11 +32,29 @@ void main() {
     final editor = find.byKey(const ValueKey('arduino-sketch-source'));
     final keys = find.byKey(const ValueKey('arduino-editor-keys'));
     expect(tester.widget(keys), isA<Wrap>());
+    final compactHeight = tester.getSize(editor).height;
+    expect(find.byTooltip('Insert vertical bar'), findsNothing);
+    await tester.tap(find.byTooltip('More shortcuts'));
+    await tester.pump();
+    expect(tester.getSize(editor).height, lessThan(compactHeight));
     expect(
       tester.getTopLeft(find.byTooltip('Insert vertical bar')).dy,
       greaterThan(tester.getTopLeft(find.byTooltip('Indent')).dy),
     );
+    await tester.tap(find.byTooltip('Fewer shortcuts'));
+    await tester.pump();
+    expect(tester.getSize(editor).height, compactHeight);
     await tester.showKeyboard(editor);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 330);
+    await tester.pump();
+    expect(tester.getSize(editor).height, greaterThan(150));
+    final decorator = tester.widget<InputDecorator>(
+      find.byType(InputDecorator),
+    );
+    expect(decorator.isFocused, isTrue);
+    expect(decorator.decoration.focusedBorder, InputBorder.none);
+    final editable = tester.widget<EditableText>(find.byType(EditableText));
+    expect(editable.cursorColor, AppPalette.light.primaryText);
     await tester.tap(find.byTooltip('Insert braces'));
     await tester.pump();
     expect(source.text, '{}');

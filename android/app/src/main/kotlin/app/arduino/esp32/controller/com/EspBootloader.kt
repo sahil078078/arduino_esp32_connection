@@ -31,9 +31,9 @@ internal class EspBootloader(private val serial: FirmwareSerial, private val che
         if (!sync(nativeUsb)) {
             throw IOException("ESP32 bootloader didn't respond. Hold BOOT, tap EN/RESET, release BOOT, then retry Upload.")
         }
-        checkBoard(image.s3)
+        checkBoard(image.chip)
         command(SPI_ATTACH, words(0, 0))
-        val flashSize = detectFlashSize(image.s3)
+        val flashSize = detectFlashSize(image.chip)
         if (flashSize < image.declaredFlashSize) {
             throw IOException("The ESP32 has less flash than the selected build. Use the board's flash size and verify again.")
         }
@@ -45,7 +45,7 @@ internal class EspBootloader(private val serial: FirmwareSerial, private val che
             val blocks = (data.size + FLASH_BLOCK_SIZE - 1) / FLASH_BLOCK_SIZE
             val eraseSize = (data.size + ESP_SECTOR_SIZE - 1) / ESP_SECTOR_SIZE * ESP_SECTOR_SIZE
             val begin = words(eraseSize, blocks, FLASH_BLOCK_SIZE, address)
-            command(FLASH_BEGIN, if (image.s3) begin + words(0) else begin, timeout = 45_000)
+            command(FLASH_BEGIN, if (image.chip == EspChip.ESP32) begin else begin + words(0), timeout = 45_000)
             for (step in 0 until blocks) {
                 val start = step * FLASH_BLOCK_SIZE
                 val count = minOf(FLASH_BLOCK_SIZE, data.size - start)
@@ -110,12 +110,15 @@ internal class EspBootloader(private val serial: FirmwareSerial, private val che
         return false
     }
 
-    private fun checkBoard(s3: Boolean) {
-        val protected = if (s3) {
+    private fun checkBoard(chip: EspChip) {
+        val protected = if (chip != EspChip.ESP32) {
             val securityInfo = command(GET_SECURITY_INFO).data
-            if (securityInfo.size < 16 || securityInfo.le32At(12) != 9) {
-                throw IOException("This device did not identify as an ESP32-S3.")
+            val matches = if (chip == EspChip.S2) {
+                securityInfo.size == 12 && readRegister(0x40001000) == 0x000007c6
+            } else {
+                securityInfo.size >= 16 && securityInfo.le32At(12) == chip.imageId
             }
+            if (!matches) throw IOException("The USB device does not match the firmware's ESP32 chip.")
             (securityInfo.le32At(0) and 0x05) != 0 || Integer.bitCount(securityInfo.u8At(4)) % 2 != 0
         } else {
             if (readRegister(0x40001000) != 0x00f01d83) {
@@ -127,12 +130,13 @@ internal class EspBootloader(private val serial: FirmwareSerial, private val che
         if (protected) throw IOException("This ESP32 uses secure boot or flash encryption and cannot accept this build.")
     }
 
-    private fun detectFlashSize(s3: Boolean): Int {
-        val base = if (s3) 0x60002000 else 0x3ff42000
-        val user = base + if (s3) 0x18 else 0x1c
-        val user2 = base + if (s3) 0x20 else 0x24
-        val misoLen = base + if (s3) 0x28 else 0x2c
-        val w0 = base + if (s3) 0x58 else 0x80
+    private fun detectFlashSize(chip: EspChip): Int {
+        val base = chip.spiBase
+        val classic = chip == EspChip.ESP32
+        val user = base + if (classic) 0x1c else 0x18
+        val user2 = base + if (classic) 0x24 else 0x20
+        val misoLen = base + if (classic) 0x2c else 0x28
+        val w0 = base + if (classic) 0x80 else 0x58
         val oldUser = readRegister(user)
         val oldUser2 = readRegister(user2)
         val oldMisoLen = readRegister(misoLen)

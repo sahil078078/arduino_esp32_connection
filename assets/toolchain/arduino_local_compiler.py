@@ -1,4 +1,4 @@
-"""Run a single Arduino build inside the phone's private Termux Debian container."""
+"""Build Arduino firmware in the app-managed compiler environment."""
 
 import base64
 import hashlib
@@ -23,18 +23,14 @@ STATE = Path.home() / ".arduino-workbench"
 CLI = STATE / "arduino-cli"
 ARDUINO_DATA = STATE / "packages-data"
 CLI_VERSION = "1.6.0"
-CORE_VERSIONS = {"arduino:avr": "1.8.8", "esp32:esp32": "3.3.6"}
+CATALOG = json.loads(Path(__file__).with_name("boards.json").read_text(encoding="utf-8"))
+CORE_VERSIONS = CATALOG["cores"]
 ESP_INDEX = "https://espressif.github.io/arduino-esp32/package_esp32_index.json"
 CLI_RELEASES = {
     "aarch64": ("ARM64", "2ed4e1436bb3be1265966af8eba95dd25e28f3a9f92d0a58d371ed14dbaf550f"),
     "x86_64": ("64bit", "321ee249f44c78053234fec0f36101092bc6021bf24939e15e0cc2449c5ed250"),
 }
-BOARDS = {
-    "arduino:avr:uno": None,
-    "arduino:avr:nano": None,
-    "esp32:esp32:esp32doit-devkit-v1": 0x1000,
-    "esp32:esp32:esp32s3": 0,
-}
+BOARDS = {board["fqbn"]: board for board in CATALOG["boards"]}
 NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_-]{0,62}\Z")
 FILE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,62}\.(ino|h|hpp|c|cpp|S)\Z")
 MAX_REQUEST = 36 * 1024 * 1024
@@ -209,14 +205,18 @@ def libraries_for(request, path):
 def verify(core, fqbn, request):
     if not installed(core):
         raise BuildError("Prepare the compiler for this board in Code tools.")
+    board = BOARDS[fqbn]
     options = request.get("options", {})
+    allowed = {name: menu["choices"] for name, menu in board.get("menus", {}).items()}
+    if fqbn == "arduino:avr:nano":
+        allowed["cpu"] = ("atmega328", "atmega328old", "atmega168")
+    if not isinstance(options, dict) or any(
+            key not in allowed or not isinstance(value, str) or value not in allowed[key]
+            for key, value in options.items()):
+        raise BuildError("The selected board options are invalid.")
+    board_spec = fqbn
     if options:
-        if (fqbn != "arduino:avr:nano" or not isinstance(options, dict) or set(options) != {"cpu"}
-                or options["cpu"] not in ("atmega328", "atmega328old")):
-            raise BuildError("These board options are not supported by the on-device compiler.")
-        board_spec = f"{fqbn}:cpu={options['cpu']}"
-    else:
-        board_spec = fqbn
+        board_spec += ":" + ",".join(f"{key}={value}" for key, value in options.items())
     name = request.get("name", "")
     files = request.get("files", {})
     if (not isinstance(name, str) or not NAME.fullmatch(name) or
@@ -243,10 +243,17 @@ def verify(core, fqbn, request):
                     return path
             raise BuildError(f"The compiler did not produce {prefix}{suffix}.", log)
 
-        if core == "arduino:avr":
+        upload = board["upload"]
+        flash = re.match(r"\d+", options.get("FlashSize", board.get("flash", "")))
+        if (upload == "export" or
+                (upload == "mega" and options.get("cpu") == "atmega1280") or
+                (fqbn == "arduino:avr:nano" and options.get("cpu") == "atmega168") or
+                (upload == "esp" and flash and int(flash.group()) > 16)):
+            return {"log": log, "archive": export_firmware(output, build, core, prefix)}
+        if upload in ("avr", "mega"):
             return {"log": log, "hex": artifact(".hex").read_text(encoding="ascii")}
         segments = {
-            BOARDS[fqbn]: artifact(".bootloader.bin"),
+            board["bootOffset"]: artifact(".bootloader.bin"),
             0x8000: artifact(".partitions.bin"),
             0xE000: core_directory(core) / "tools" / "partitions" / "boot_app0.bin",
             0x10000: artifact(".bin"),
@@ -260,35 +267,53 @@ def verify(core, fqbn, request):
         }}
 
 
-def build(request):
-    import fcntl
+def export_firmware(output, build, core, prefix):
+    files = {}
+    extensions = (".hex", ".bin", ".uf2", ".dfu", ".elf", ".ota")
+    for folder in (output, build):
+        if not folder.is_dir():
+            continue
+        for file in folder.iterdir():
+            if file.is_file() and file.name.startswith(prefix) and file.name.endswith(extensions):
+                files.setdefault(file.name, file)
+    if not files:
+        raise BuildError("The compiler did not return any firmware files.")
+    if core == "esp32:esp32":
+        boot = core_directory(core) / "tools" / "partitions" / "boot_app0.bin"
+        if boot.is_file():
+            files[boot.name] = boot
+        flash_args = build / "flash_args"
+        if flash_args.is_file():
+            files[flash_args.name] = flash_args
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
+        for name, file in files.items():
+            bundle.write(file, name)
+    if archive.tell() > 16 * 1024 * 1024:
+        raise BuildError("The compiled firmware ZIP is too large to export.")
+    return base64.b64encode(archive.getvalue()).decode("ascii")
 
+
+def build(request):
     stage = request["stage"]
     fqbn = request["fqbn"]
     if fqbn not in BOARDS:
         raise BuildError("Select a supported board model.")
     core = fqbn.rsplit(":", 1)[0]
-    if stage == "probe":
-        return {"ready": installed(core)}
     STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with (STATE / "compiler.lock").open("ab") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as error:
-            raise BuildError("A local compiler operation is already running.") from error
-        if stage == "prepare":
-            return prepare(core)
-        if stage == "verify":
-            return verify(core, fqbn, request)
-        raise BuildError("Unknown on-device compiler operation.")
+    if stage == "prepare":
+        reply = prepare(core)
+        marker = STATE / "ready" / core.replace(":", "-")
+        marker.parent.mkdir(exist_ok=True)
+        marker.touch()
+        return reply
+    if stage == "verify":
+        return verify(core, fqbn, request)
+    raise BuildError("Unknown on-device compiler operation.")
 
 
-def run(address):
-    if not re.fullmatch(r"http://127\.0\.0\.1:[0-9]{1,5}/[a-f0-9]{64}", address):
-        raise SystemExit("The on-device compiler requires a private local build address.")
-    # Use the same phone's loopback socket without inheriting a user-configured HTTP proxy.
-    client = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    with client.open(f"{address}/request", timeout=20) as source:
+def run(request_path, result_path):
+    with Path(request_path).open("rb") as source:
         data = source.read(MAX_REQUEST + 1)
     try:
         if len(data) > MAX_REQUEST:
@@ -298,13 +323,8 @@ def run(address):
         reply = {"error": str(error), "log": error.log}
     except (KeyError, OSError, TypeError, ValueError, urllib.error.URLError) as error:
         reply = {"error": "The on-device toolchain could not complete the operation.", "log": str(error)}
-    result = urllib.request.Request(
-        f"{address}/result", json.dumps(reply).encode("utf-8"),
-        headers={"Content-Type": "application/json"}, method="POST",
-    )
-    with client.open(result, timeout=20):
-        pass
+    Path(result_path).write_text(json.dumps(reply), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    run(sys.argv[1])
+    run(sys.argv[1], sys.argv[2])

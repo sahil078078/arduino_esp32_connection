@@ -49,10 +49,9 @@ The third tab, **Code**, keeps most of its space for the C++ editor. The keyboar
 
 On-device builds require Android 8 or later on a 64-bit ARM or x86-64 device. Initial setup downloads the compiler and board packages. Allow several gigabytes of free space for ESP32 packages, up to about 6 GB for setup.
 
-1. Open **Code → Code tools → On-device compiler** and tap **Download & install Termux**. The app downloads the official F-Droid release. Follow Android’s permission and installation prompts.
-2. Tap **Copy command & open Termux**. When its terminal prompt appears, paste the copied command and press Enter once. This enables Termux to accept requests from apps you grant permission to.
-3. Return to **Code tools**, choose your board, and tap **Set up compiler**. Allow **Run commands in Termux environment** when Android asks. If you previously denied this permission, enable it in Android's app permissions for Arduino & ESP32 Controller.
-4. Wait for the selected board's compiler package to install. Once setup is complete, **Verify** builds sketches locally using the installed toolchain. Repeat **Set up compiler** when switching to a board family whose compiler package is missing.
+1. Open **Code → Code tools → Choose a board**. Search by model, chip, or full board identifier (FQBN). Expand **Board options** for available CPU, flash, partition, and USB settings.
+2. Tap **Set up compiler** once per board family. The installed toolchain builds sketches offline, including imported libraries. The catalog includes Arduino AVR, megaAVR, UNO R4, selected Arduino Mbed families, and Espressif Arduino-ESP32 3.3.6.
+3. The board picker shows **USB upload** or **Firmware export**. For an export profile, **Save firmware** compiles the sketch and saves a ZIP through Android’s file picker. A programmer compatible with that board can use the resulting files.
 
 ### Verify and upload over USB OTG
 
@@ -61,7 +60,13 @@ On-device builds require Android 8 or later on a 64-bit ARM or x86-64 device. In
 3. Return to the editor and tap **Verify** to compile. **Code tools → Build output** shows compiler diagnostics. Tap **Upload**, confirm the board and USB port, and grant the Android USB permission to flash.
 4. For ESP32 boards that fail to enter download mode automatically, hold **BOOT**, tap and release **EN/RESET**, then release **BOOT**. In **Code tools**, select the USB device again if Android lists a new port, then retry **Upload**.
 
-Direct upload supports the Arduino Uno, ATmega328P Nano, ESP32 DevKit V1, and ESP32-S3 DevKitC-1 profiles. ESP32 uploads use the standard Arduino flash layout and require an unencrypted flash without secure boot. USB bridge and upload logic can be exercised with automated tests. Flashing a specific board and cable still requires a physical Android device for end-to-end verification.
+Direct upload supports the classic Uno, Uno Mini, ATmega328P Nano, Mega 2560, and compatible ESP32, ESP32-S2, ESP32-S3, ESP32-C3, and ESP32-C6 serial profiles. ESP32 uploads use the standard Arduino flash layout, up to 16 MB of unencrypted flash, and require secure boot to be disabled. Confirm the USB support label for your exact model and options.
+
+### GPIO and appearance
+
+Open **Settings → GPIO profiles** to choose a board pinout. For a different board, add a custom profile using the manufacturer’s pin numbers and capabilities. **Configure GPIO & Relay Pins** saves assignments separately for each profile. Input-only and reserved pins are excluded from output selectors. The board firmware must use the matching pin assignments and controller commands.
+
+**Settings → Appearance** selects Light, Dark, or System default and saves the choice.
 
 Open **Code tools → Serial Monitor** to read data or send commands. Set **Serial baud rate** to the value in `Serial.begin()` and tap **Open port**. The monitor supports LF, CR, CRLF, and no line ending. The uploader uses the board's bootloader baud rate.
 

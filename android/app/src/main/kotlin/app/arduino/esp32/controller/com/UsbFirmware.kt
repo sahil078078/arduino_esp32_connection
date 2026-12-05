@@ -69,6 +69,15 @@ internal class UsbFirmware private constructor(private val payload: Payload) {
         ) = EspBootloader(serial, checkConnected).upload(image, nativeEspUsb, progress)
     }
 
+    private class Mega(private val pages: List<AvrPage>) : Payload {
+        override fun upload(
+            serial: FirmwareSerial,
+            nativeEspUsb: Boolean,
+            checkConnected: () -> Unit,
+            progress: (Double) -> Unit,
+        ) = MegaBootloader(serial, checkConnected).upload(pages, progress)
+    }
+
     fun upload(
         serial: FirmwareSerial,
         nativeEspUsb: Boolean,
@@ -80,18 +89,27 @@ internal class UsbFirmware private constructor(private val payload: Payload) {
         fun parse(fqbn: String, hex: String?, segments: Map<Int, ByteArray>): UsbFirmware {
             val target = fqbn.split(':').take(3).joinToString(":")
             return UsbFirmware(when (target) {
-                "arduino:avr:uno", "arduino:avr:nano" -> {
+                "arduino:avr:uno", "arduino:avr:unomini", "arduino:avr:nano" -> {
                     val nano = target.endsWith(":nano")
                     require(segments.isEmpty() && !hex.isNullOrBlank()) {
                         "Verify an AVR sketch to generate the Arduino Intel HEX firmware."
                     }
                     Avr(parseAvrHex(hex, if (nano) 30720 else 32256), nano)
                 }
-                "esp32:esp32:esp32", "esp32:esp32:esp32doit-devkit-v1", "esp32:esp32:esp32s3" -> {
-                    require(hex == null) { "ESP32 requires its compiled flash images." }
-                    Esp(EspFlashImage.create(segments, target.endsWith(":esp32s3")))
+                "arduino:avr:mega" -> {
+                    require(segments.isEmpty() && !hex.isNullOrBlank()) { "Verify a Mega 2560 sketch first." }
+                    Mega(parseAvrHex(hex, 253952, 256))
                 }
-                else -> throw IllegalArgumentException("USB upload is unavailable for $fqbn.")
+                else -> if (target.startsWith("esp32:esp32:")) {
+                    require(hex == null) { "ESP32 requires its compiled flash images." }
+                    Esp(if (segments.size == 1 && segments.containsKey(0)) {
+                        EspFlashImage.create(segments, target.endsWith(":esp32s3"))
+                    } else {
+                        EspFlashImage.forSerialUpload(segments)
+                    })
+                } else {
+                    throw IllegalArgumentException("USB upload is unavailable for $fqbn.")
+                }
             })
         }
     }

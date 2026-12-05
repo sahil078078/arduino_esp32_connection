@@ -158,15 +158,15 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
         final isWifi = bt.connectionMedium == ConnectionMedium.wifi;
 
         return Scaffold(
-          backgroundColor: AppColors.appBackground,
+          backgroundColor: AppColors.of(context).appBackground,
           appBar: AppBar(
-            backgroundColor: AppColors.cardBackground,
+            backgroundColor: AppColors.of(context).cardBackground,
             elevation: 0,
             scrolledUnderElevation: 1,
             surfaceTintColor: Colors.transparent,
-            bottom: const PreferredSize(
+            bottom: PreferredSize(
               preferredSize: Size.fromHeight(1),
-              child: Divider(color: AppColors.border, height: 1),
+              child: Divider(color: AppColors.of(context).border, height: 1),
             ),
             title: Row(
               mainAxisSize: MainAxisSize.min,
@@ -182,10 +182,10 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                     isWifi ? 'ESP32 Wi-Fi' : 'Bluetooth',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primaryText,
+                      color: AppColors.of(context).primaryText,
                       letterSpacing: -0.2,
                     ),
                   ),
@@ -209,9 +209,9 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                 margin: const EdgeInsets.only(bottom: 16),
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: AppColors.cardBackground,
+                  color: AppColors.of(context).cardBackground,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: AppColors.of(context).border),
                 ),
                 child: Row(
                   children: [
@@ -236,7 +236,7 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                                 size: 17,
                                 color: !isWifi
                                     ? Colors.white
-                                    : AppColors.secondaryText,
+                                    : AppColors.of(context).secondaryText,
                               ),
                               const SizedBox(width: 6),
                               Flexible(
@@ -249,7 +249,7 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                                       fontWeight: FontWeight.w700,
                                       color: !isWifi
                                           ? Colors.white
-                                          : AppColors.secondaryText,
+                                          : AppColors.of(context).secondaryText,
                                     ),
                                   ),
                                 ),
@@ -280,7 +280,7 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                                 size: 17,
                                 color: isWifi
                                     ? Colors.white
-                                    : AppColors.secondaryText,
+                                    : AppColors.of(context).secondaryText,
                               ),
                               const SizedBox(width: 6),
                               Flexible(
@@ -293,7 +293,7 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                                       fontWeight: FontWeight.w700,
                                       color: isWifi
                                           ? Colors.white
-                                          : AppColors.secondaryText,
+                                          : AppColors.of(context).secondaryText,
                                     ),
                                   ),
                                 ),
@@ -324,6 +324,7 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
   // WIFI SECTION WIDGETS
   // ==========================================
   Widget _buildWifiSection(BuildContext context, BluetoothProvider bt) {
+    final palette = AppColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -332,10 +333,10 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFFF0FDF4),
+              color: palette.lightGreen,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: const Color(0xFF22C55E).withAlpha(90),
+                color: palette.successGreen.withAlpha(90),
                 width: 1.2,
               ),
             ),
@@ -350,12 +351,12 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF22C55E).withAlpha(20),
+                            color: palette.successGreen.withAlpha(20),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.wifi_rounded,
-                            color: Color(0xFF16A34A),
+                            color: palette.successGreen,
                             size: 22,
                           ),
                         ),
@@ -363,20 +364,20 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Connected via WiFi',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF15803D),
+                                color: palette.successGreen,
                               ),
                             ),
                             Text(
                               '${bt.wifiIp}:${bt.wifiPort}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.secondaryText,
+                                color: AppColors.of(context).secondaryText,
                               ),
                             ),
                           ],
@@ -400,24 +401,24 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                const Divider(color: Color(0xFFDCFCE7), height: 1),
+                Divider(color: palette.successGreen.withAlpha(48), height: 1),
                 const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
                       'Protocol: ${bt.wifiProtocol == WifiProtocol.http ? "HTTP WebServer" : "TCP Socket"}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: AppColors.secondaryText,
+                        color: AppColors.of(context).secondaryText,
                       ),
                     ),
                     Text(
                       'Latency: ${bt.wifiLatencyMs} ms',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF16A34A),
+                        color: palette.successGreen,
                       ),
                     ),
                   ],
@@ -430,19 +431,19 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                     port: bt.wifiPort,
                   ),
                   text: 'Open ESP32 Web Server (Dedicated Browser Screen)',
-                  prefix: const Icon(
+                  prefix: Icon(
                     Icons.public_rounded,
                     size: 16,
-                    color: Colors.white,
+                    color: palette.cardBackground,
                   ),
-                  bgColor: const Color(0xFF16A34A),
-                  borderColor: const Color(0xFF16A34A),
+                  bgColor: palette.successGreen,
+                  borderColor: palette.successGreen,
                   radius: 10,
                   height: 40,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white,
+                    color: palette.cardBackground,
                   ),
                 ),
               ],
@@ -455,35 +456,38 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.cardBackground,
+            color: AppColors.of(context).cardBackground,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border, width: 1),
+            border: Border.all(color: AppColors.of(context).border, width: 1),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'ESP32 WiFi Network Settings',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.primaryText,
+                  color: AppColors.of(context).primaryText,
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Manage TCP, HTTP, IP & Port setup for ESP32 microcontrollers.',
-                style: TextStyle(fontSize: 11, color: AppColors.secondaryText),
+                style: TextStyle(
+                  fontSize: 11,
+                  color: AppColors.of(context).secondaryText,
+                ),
               ),
               const SizedBox(height: 14),
 
               // Mode Selector (SoftAP vs Station)
-              const Text(
+              Text(
                 '1. Network Mode',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.primaryText,
+                  color: AppColors.of(context).primaryText,
                 ),
               ),
               const SizedBox(height: 6),
@@ -494,7 +498,7 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                   ChoiceChip(
                     label: const Text('SoftAP hotspot'),
                     selected: _wifiMode == WifiMode.softAp,
-                    selectedColor: AppColors.lightOrange,
+                    selectedColor: AppColors.of(context).lightOrange,
                     labelStyle: TextStyle(
                       fontSize: 11,
                       fontWeight: _wifiMode == WifiMode.softAp
@@ -502,12 +506,12 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                           : FontWeight.w500,
                       color: _wifiMode == WifiMode.softAp
                           ? AppColors.primaryOrange
-                          : AppColors.primaryText,
+                          : AppColors.of(context).primaryText,
                     ),
                     side: BorderSide(
                       color: _wifiMode == WifiMode.softAp
                           ? AppColors.primaryOrange
-                          : AppColors.border,
+                          : AppColors.of(context).border,
                     ),
                     onSelected: (sel) {
                       if (sel) _applyMode(WifiMode.softAp);
@@ -516,7 +520,7 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                   ChoiceChip(
                     label: const Text('Station mode'),
                     selected: _wifiMode == WifiMode.station,
-                    selectedColor: AppColors.lightOrange,
+                    selectedColor: AppColors.of(context).lightOrange,
                     labelStyle: TextStyle(
                       fontSize: 11,
                       fontWeight: _wifiMode == WifiMode.station
@@ -524,12 +528,12 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                           : FontWeight.w500,
                       color: _wifiMode == WifiMode.station
                           ? AppColors.primaryOrange
-                          : AppColors.primaryText,
+                          : AppColors.of(context).primaryText,
                     ),
                     side: BorderSide(
                       color: _wifiMode == WifiMode.station
                           ? AppColors.primaryOrange
-                          : AppColors.border,
+                          : AppColors.of(context).border,
                     ),
                     onSelected: (sel) {
                       if (sel) _applyMode(WifiMode.station);
@@ -541,12 +545,12 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
               const SizedBox(height: 14),
 
               // Protocol Selector
-              const Text(
+              Text(
                 '2. Communication Protocol',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.primaryText,
+                  color: AppColors.of(context).primaryText,
                 ),
               ),
               const SizedBox(height: 6),
@@ -557,7 +561,7 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                   ChoiceChip(
                     label: const Text('HTTP (80)'),
                     selected: _wifiProtocol == WifiProtocol.http,
-                    selectedColor: AppColors.lightOrange,
+                    selectedColor: AppColors.of(context).lightOrange,
                     labelStyle: TextStyle(
                       fontSize: 11,
                       fontWeight: _wifiProtocol == WifiProtocol.http
@@ -565,12 +569,12 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                           : FontWeight.w500,
                       color: _wifiProtocol == WifiProtocol.http
                           ? AppColors.primaryOrange
-                          : AppColors.primaryText,
+                          : AppColors.of(context).primaryText,
                     ),
                     side: BorderSide(
                       color: _wifiProtocol == WifiProtocol.http
                           ? AppColors.primaryOrange
-                          : AppColors.border,
+                          : AppColors.of(context).border,
                     ),
                     onSelected: (sel) {
                       if (sel) {
@@ -585,7 +589,7 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                   ChoiceChip(
                     label: const Text('TCP (8080)'),
                     selected: _wifiProtocol == WifiProtocol.tcpSocket,
-                    selectedColor: AppColors.lightOrange,
+                    selectedColor: AppColors.of(context).lightOrange,
                     labelStyle: TextStyle(
                       fontSize: 11,
                       fontWeight: _wifiProtocol == WifiProtocol.tcpSocket
@@ -593,12 +597,12 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                           : FontWeight.w500,
                       color: _wifiProtocol == WifiProtocol.tcpSocket
                           ? AppColors.primaryOrange
-                          : AppColors.primaryText,
+                          : AppColors.of(context).primaryText,
                     ),
                     side: BorderSide(
                       color: _wifiProtocol == WifiProtocol.tcpSocket
                           ? AppColors.primaryOrange
-                          : AppColors.border,
+                          : AppColors.of(context).border,
                     ),
                     onSelected: (sel) {
                       if (sel) {
@@ -616,12 +620,12 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
               const SizedBox(height: 14),
 
               // 3. Port Preset Dropdown & Direct Port Setting
-              const Text(
+              Text(
                 '3. Port Setup',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.primaryText,
+                  color: AppColors.of(context).primaryText,
                 ),
               ),
               const SizedBox(height: 6),
@@ -629,9 +633,9 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                 value: _selectedPortPreset,
                 isExpanded: true,
                 btnDecoration: BoxDecoration(
-                  color: AppColors.cardBackground,
+                  color: AppColors.of(context).cardBackground,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: AppColors.of(context).border),
                 ),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 10,
@@ -642,10 +646,10 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                     value: item['port'] as int,
                     child: Text(
                       item['label'] as String,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.primaryText,
+                        color: AppColors.of(context).primaryText,
                       ),
                     ),
                   );
@@ -682,8 +686,8 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                         size: 18,
                         color: AppColors.primaryOrange,
                       ),
-                      fillColor: AppColors.cardBackground,
-                      borderColor: AppColors.border,
+                      fillColor: AppColors.of(context).cardBackground,
+                      borderColor: AppColors.of(context).border,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 10,
@@ -698,8 +702,8 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                       controller: _portController,
                       keyboardType: TextInputType.number,
                       hintText: '80',
-                      fillColor: AppColors.cardBackground,
-                      borderColor: AppColors.border,
+                      fillColor: AppColors.of(context).cardBackground,
+                      borderColor: AppColors.of(context).border,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 10,
                         vertical: 10,
@@ -807,7 +811,7 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                         size: 16,
                         color: AppColors.primaryOrange,
                       ),
-                      bgColor: AppColors.lightOrange.withAlpha(120),
+                      bgColor: AppColors.of(context).lightOrange.withAlpha(120),
                       borderColor: AppColors.primaryOrange,
                       borderWidth: 1,
                       radius: 10,
@@ -857,14 +861,14 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.cardBackground,
+            color: AppColors.of(context).cardBackground,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border, width: 1),
+            border: Border.all(color: AppColors.of(context).border, width: 1),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Row(
+              Row(
                 children: [
                   Icon(
                     Icons.help_outline_rounded,
@@ -878,7 +882,7 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primaryText,
+                        color: AppColors.of(context).primaryText,
                       ),
                     ),
                   ),
@@ -917,8 +921,8 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
           Container(
             width: 18,
             height: 18,
-            decoration: const BoxDecoration(
-              color: AppColors.lightOrange,
+            decoration: BoxDecoration(
+              color: AppColors.of(context).lightOrange,
               shape: BoxShape.circle,
             ),
             child: Center(
@@ -936,9 +940,9 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
-                color: AppColors.secondaryText,
+                color: AppColors.of(context).secondaryText,
                 height: 1.3,
               ),
             ),
@@ -952,6 +956,7 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
   // BLUETOOTH SECTION WIDGETS
   // ==========================================
   Widget _buildBluetoothSection(BuildContext context, BluetoothProvider bt) {
+    final palette = AppColors.of(context);
     final paired = bt.discoveredDevices.where((d) => d.isPaired).toList();
     final available = bt.discoveredDevices.where((d) => !d.isPaired).toList();
 
@@ -963,7 +968,7 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
             padding: const EdgeInsets.only(bottom: 14),
             child: SelectableText(
               error,
-              style: const TextStyle(color: AppColors.errorRed),
+              style: TextStyle(color: AppColors.of(context).errorRed),
             ),
           ),
         if (bt.isConnecting)
@@ -978,9 +983,9 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                 CustomBtn(
                   text: 'Cancel',
                   onTap: bt.disconnectDevice,
-                  bgColor: AppColors.cardBackground,
-                  borderColor: AppColors.border,
-                  style: const TextStyle(color: AppColors.primaryText),
+                  bgColor: AppColors.of(context).cardBackground,
+                  borderColor: AppColors.of(context).border,
+                  style: TextStyle(color: AppColors.of(context).primaryText),
                 ),
               ],
             ),
@@ -997,10 +1002,10 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
             margin: const EdgeInsets.only(bottom: 16),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFFFEF2F2),
+              color: palette.lightRed,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: const Color(0xFFDC2626).withAlpha(60),
+                color: palette.errorRed.withAlpha(60),
                 width: 1,
               ),
             ),
@@ -1009,17 +1014,17 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFDC2626).withAlpha(20),
+                    color: palette.errorRed.withAlpha(20),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.bluetooth_disabled_rounded,
-                    color: Color(0xFFDC2626),
+                    color: palette.errorRed,
                     size: 20,
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1028,15 +1033,15 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFFDC2626),
+                          color: palette.errorRed,
                         ),
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
                         'Allow Nearby devices and turn on phone Bluetooth to scan.',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF7F1D1D),
+                          color: palette.secondaryText,
                         ),
                       ),
                     ],
@@ -1061,21 +1066,21 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Available Modules',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primaryText,
+                      color: AppColors.of(context).primaryText,
                     ),
                   ),
                   Text(
                     bt.isScanning
                         ? 'Scanning for HC-05 / HC-06 / ESP32...'
                         : '${bt.discoveredDevices.length} devices found',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.secondaryText,
+                      color: AppColors.of(context).secondaryText,
                     ),
                   ),
                 ],
@@ -1111,12 +1116,12 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
 
         // Paired Devices
         if (paired.isNotEmpty) ...[
-          const Text(
+          Text(
             'PAIRED DEVICES',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w800,
-              color: AppColors.secondaryText,
+              color: AppColors.of(context).secondaryText,
               letterSpacing: 0.5,
             ),
           ),
@@ -1127,12 +1132,12 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
 
         // Available Devices
         if (available.isNotEmpty) ...[
-          const Text(
+          Text(
             'DISCOVERED NEARBY',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w800,
-              color: AppColors.secondaryText,
+              color: AppColors.of(context).secondaryText,
               letterSpacing: 0.5,
             ),
           ),
@@ -1144,34 +1149,34 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
           Container(
             padding: const EdgeInsets.all(28),
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: AppColors.of(context).cardBackground,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border, width: 1),
+              border: Border.all(color: AppColors.of(context).border, width: 1),
             ),
             child: Center(
               child: Column(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.bluetooth_searching_rounded,
                     size: 40,
-                    color: AppColors.secondaryText,
+                    color: AppColors.of(context).secondaryText,
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'No Bluetooth Devices Found',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primaryText,
+                      color: AppColors.of(context).primaryText,
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
+                  Text(
                     'Power on your module. HC-05/HC-06 use Classic Bluetooth. ESP32 BLE boards need a BLE UART sketch.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.secondaryText,
+                      color: AppColors.of(context).secondaryText,
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -1196,7 +1201,7 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: AppColors.of(context).cardBackground,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: AppColors.primaryOrange.withAlpha(120),
@@ -1212,7 +1217,7 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppColors.lightOrange,
+                    color: AppColors.of(context).lightOrange,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(
@@ -1230,17 +1235,17 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                         device.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primaryText,
+                          color: AppColors.of(context).primaryText,
                         ),
                       ),
                       Text(
                         device.preferBle ? 'BLE UART' : 'Classic SPP',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.secondaryText,
+                          color: AppColors.of(context).secondaryText,
                         ),
                       ),
                     ],
@@ -1281,10 +1286,12 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: AppColors.of(context).cardBackground,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isThisConnected ? AppColors.primaryOrange : AppColors.border,
+          color: isThisConnected
+              ? AppColors.primaryOrange
+              : AppColors.of(context).border,
           width: 1,
         ),
       ),
@@ -1298,15 +1305,15 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: isThisConnected
-                        ? AppColors.lightOrange
-                        : AppColors.surfaceMuted,
+                        ? AppColors.of(context).lightOrange
+                        : AppColors.of(context).surfaceMuted,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
                     Icons.bluetooth_rounded,
                     color: isThisConnected
                         ? AppColors.primaryOrange
-                        : AppColors.secondaryText,
+                        : AppColors.of(context).secondaryText,
                     size: 20,
                   ),
                 ),
@@ -1319,27 +1326,27 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
                         device.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primaryText,
+                          color: AppColors.of(context).primaryText,
                         ),
                       ),
                       Text(
                         device.address,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.secondaryText,
+                          color: AppColors.of(context).secondaryText,
                         ),
                       ),
                       if (device.preferBle)
-                        const Text(
+                        Text(
                           'Bluetooth LE',
                           style: TextStyle(
                             fontSize: 11,
-                            color: AppColors.secondaryText,
+                            color: AppColors.of(context).secondaryText,
                           ),
                         ),
                     ],
@@ -1353,7 +1360,7 @@ class _BluetoothConnectScreenState extends State<BluetoothConnectScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.lightOrange,
+                color: AppColors.of(context).lightOrange,
                 borderRadius: BorderRadius.circular(6),
               ),
               child: const Text(

@@ -9,10 +9,7 @@ import '../theme/app_colors.dart';
 class SensorsDacCard extends StatefulWidget {
   final bool isConnected;
 
-  const SensorsDacCard({
-    super.key,
-    required this.isConnected,
-  });
+  const SensorsDacCard({super.key, required this.isConnected});
 
   @override
   State<SensorsDacCard> createState() => _SensorsDacCardState();
@@ -26,10 +23,12 @@ class _SensorsDacCardState extends State<SensorsDacCard> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final bt = Provider.of<BluetoothProvider>(context, listen: false);
-    if (bt.availableAdcPins.isNotEmpty && !bt.availableAdcPins.contains(_selectedAdcPin)) {
+    if (bt.availableAdcPins.isNotEmpty &&
+        !bt.availableAdcPins.contains(_selectedAdcPin)) {
       _selectedAdcPin = bt.availableAdcPins.first;
     }
-    if (bt.availableTouchPins.isNotEmpty && !bt.availableTouchPins.contains(_selectedTouchPin)) {
+    if (bt.availableTouchPins.isNotEmpty &&
+        !bt.availableTouchPins.contains(_selectedTouchPin)) {
       _selectedTouchPin = bt.availableTouchPins.first;
     }
   }
@@ -42,9 +41,9 @@ class _SensorsDacCardState extends State<SensorsDacCard> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: AppColors.of(context).cardBackground,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border, width: 1),
+        border: Border.all(color: AppColors.of(context).border, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,7 +58,7 @@ class _SensorsDacCardState extends State<SensorsDacCard> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: AppColors.lightOrange,
+                        color: AppColors.of(context).lightOrange,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Icon(
@@ -69,7 +68,7 @@ class _SensorsDacCardState extends State<SensorsDacCard> {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -78,7 +77,7 @@ class _SensorsDacCardState extends State<SensorsDacCard> {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.primaryText,
+                              color: AppColors.of(context).primaryText,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -86,7 +85,7 @@ class _SensorsDacCardState extends State<SensorsDacCard> {
                             'Hardware analog & capacitive touch controls',
                             style: TextStyle(
                               fontSize: 11,
-                              color: AppColors.secondaryText,
+                              color: AppColors.of(context).secondaryText,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -100,16 +99,16 @@ class _SensorsDacCardState extends State<SensorsDacCard> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceMuted,
+                  color: AppColors.of(context).surfaceMuted,
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: AppColors.of(context).border),
                 ),
                 child: Text(
                   board.badgeText,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.secondaryText,
+                    color: AppColors.of(context).secondaryText,
                   ),
                 ),
               ),
@@ -117,14 +116,14 @@ class _SensorsDacCardState extends State<SensorsDacCard> {
           ),
 
           const SizedBox(height: 14),
-          const Divider(color: AppColors.border, height: 1),
+          Divider(color: AppColors.of(context).border, height: 1),
           const SizedBox(height: 14),
 
           // 1. DAC Section (True 8-bit Analog Output - ESP32 Only)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Expanded(
+              Expanded(
                 child: Row(
                   children: [
                     Icon(Icons.waves, size: 16, color: AppColors.primaryOrange),
@@ -136,7 +135,7 @@ class _SensorsDacCardState extends State<SensorsDacCard> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primaryText,
+                          color: AppColors.of(context).primaryText,
                         ),
                       ),
                     ),
@@ -147,22 +146,28 @@ class _SensorsDacCardState extends State<SensorsDacCard> {
                 CustomDropdownBtn<int>(
                   value: bt.dacPin,
                   btnDecoration: BoxDecoration(
-                    color: AppColors.surfaceMuted,
+                    color: AppColors.of(context).surfaceMuted,
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: AppColors.of(context).border),
                   ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  icon: const Icon(Icons.arrow_drop_down,
-                      color: AppColors.primaryOrange, size: 18),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  icon: const Icon(
+                    Icons.arrow_drop_down,
+                    color: AppColors.primaryOrange,
+                    size: 18,
+                  ),
                   items: board.dacPins.map((p) {
                     return DropdownMenuItem<int>(
                       value: p,
                       child: Text(
                         'DAC Pin $p',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primaryText,
+                          color: AppColors.of(context).primaryText,
                         ),
                       ),
                     );
@@ -179,7 +184,10 @@ class _SensorsDacCardState extends State<SensorsDacCard> {
           if (board.hasDac) ...[
             Text(
               '8-bit true analog voltage on GPIO ${bt.dacPin} (0V to 3.3V):',
-              style: const TextStyle(fontSize: 11, color: AppColors.secondaryText),
+              style: TextStyle(
+                fontSize: 11,
+                color: AppColors.of(context).secondaryText,
+              ),
             ),
             const SizedBox(height: 8),
 
@@ -197,10 +205,10 @@ class _SensorsDacCardState extends State<SensorsDacCard> {
                 ),
                 Text(
                   'Value: ${bt.dacValue} / 255',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.secondaryText,
+                    color: AppColors.of(context).secondaryText,
                   ),
                 ),
               ],
@@ -209,7 +217,7 @@ class _SensorsDacCardState extends State<SensorsDacCard> {
               data: SliderTheme.of(context).copyWith(
                 activeTrackColor: AppColors.primaryOrange,
                 thumbColor: AppColors.primaryOrange,
-                inactiveTrackColor: AppColors.border,
+                inactiveTrackColor: AppColors.of(context).border,
                 trackHeight: 4,
               ),
               child: Slider(
@@ -226,17 +234,24 @@ class _SensorsDacCardState extends State<SensorsDacCard> {
               margin: const EdgeInsets.symmetric(vertical: 6),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppColors.surfaceMuted,
+                color: AppColors.of(context).surfaceMuted,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.info_outline, size: 16, color: AppColors.secondaryText),
+                  Icon(
+                    Icons.info_outline,
+                    size: 16,
+                    color: AppColors.of(context).secondaryText,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'True DAC is hardware-supported on ESP32 DevKit V1 (GPIO 25 & 26). Use PWM for analog emulation on ${board.shortName}.',
-                      style: const TextStyle(fontSize: 11, color: AppColors.secondaryText),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppColors.of(context).secondaryText,
+                      ),
                     ),
                   ),
                 ],
@@ -245,18 +260,21 @@ class _SensorsDacCardState extends State<SensorsDacCard> {
           ],
 
           const SizedBox(height: 12),
-          const Divider(color: AppColors.border, height: 1),
+          Divider(color: AppColors.of(context).border, height: 1),
           const SizedBox(height: 12),
 
           // 2. Capacitive Touch Sensors (ESP32 & ESP32-S3)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Flexible(
+              Flexible(
                 child: Row(
                   children: [
-                    Icon(Icons.touch_app_outlined,
-                        size: 16, color: AppColors.primaryOrange),
+                    Icon(
+                      Icons.touch_app_outlined,
+                      size: 16,
+                      color: AppColors.primaryOrange,
+                    ),
                     SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -264,7 +282,7 @@ class _SensorsDacCardState extends State<SensorsDacCard> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primaryText,
+                          color: AppColors.of(context).primaryText,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -278,13 +296,24 @@ class _SensorsDacCardState extends State<SensorsDacCard> {
                       ? () => bt.requestTouchRead(_selectedTouchPin)
                       : null,
                   text: 'Read Touch',
-                  prefix: const Icon(Icons.sensors, size: 12, color: Colors.white),
+                  prefix: const Icon(
+                    Icons.sensors,
+                    size: 12,
+                    color: Colors.white,
+                  ),
                   bgColor: AppColors.primaryOrange,
                   borderColor: AppColors.primaryOrange,
                   radius: 6,
                   height: 30,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
                 ),
               ],
             ],
@@ -300,14 +329,18 @@ class _SensorsDacCardState extends State<SensorsDacCard> {
                 return ChoiceChip(
                   label: Text('GPIO $pin'),
                   selected: isSelected,
-                  selectedColor: AppColors.lightOrange,
+                  selectedColor: AppColors.of(context).lightOrange,
                   labelStyle: TextStyle(
                     fontSize: 11,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected ? AppColors.primaryOrange : AppColors.primaryText,
+                    color: isSelected
+                        ? AppColors.primaryOrange
+                        : AppColors.of(context).primaryText,
                   ),
                   side: BorderSide(
-                    color: isSelected ? AppColors.primaryOrange : AppColors.border,
+                    color: isSelected
+                        ? AppColors.primaryOrange
+                        : AppColors.of(context).border,
                   ),
                   onSelected: (sel) {
                     if (sel) setState(() => _selectedTouchPin = pin);
@@ -316,25 +349,31 @@ class _SensorsDacCardState extends State<SensorsDacCard> {
               }).toList(),
             ),
           ] else ...[
-            const Text(
+            Text(
               'Touch sensors not supported on Arduino Uno (Supported on ESP32 & ESP32-S3).',
-              style: TextStyle(fontSize: 11, color: AppColors.secondaryText),
+              style: TextStyle(
+                fontSize: 11,
+                color: AppColors.of(context).secondaryText,
+              ),
             ),
           ],
 
           const SizedBox(height: 12),
-          const Divider(color: AppColors.border, height: 1),
+          Divider(color: AppColors.of(context).border, height: 1),
           const SizedBox(height: 12),
 
           // 3. ADC Sensor Inputs
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Flexible(
+              Flexible(
                 child: Row(
                   children: [
-                    Icon(Icons.analytics_outlined,
-                        size: 16, color: AppColors.primaryOrange),
+                    Icon(
+                      Icons.analytics_outlined,
+                      size: 16,
+                      color: AppColors.primaryOrange,
+                    ),
                     SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -342,7 +381,7 @@ class _SensorsDacCardState extends State<SensorsDacCard> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primaryText,
+                          color: AppColors.of(context).primaryText,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -355,13 +394,24 @@ class _SensorsDacCardState extends State<SensorsDacCard> {
                     ? () => bt.requestAdcRead(_selectedAdcPin)
                     : null,
                 text: 'Read ADC',
-                prefix: const Icon(Icons.refresh_rounded, size: 12, color: Colors.white),
+                prefix: const Icon(
+                  Icons.refresh_rounded,
+                  size: 12,
+                  color: Colors.white,
+                ),
                 bgColor: AppColors.primaryOrange,
                 borderColor: AppColors.primaryOrange,
                 radius: 6,
                 height: 30,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
               ),
             ],
           ),
@@ -378,14 +428,18 @@ class _SensorsDacCardState extends State<SensorsDacCard> {
               return ChoiceChip(
                 label: Text(label),
                 selected: isSelected,
-                selectedColor: AppColors.lightOrange,
+                selectedColor: AppColors.of(context).lightOrange,
                 labelStyle: TextStyle(
                   fontSize: 11,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? AppColors.primaryOrange : AppColors.primaryText,
+                  color: isSelected
+                      ? AppColors.primaryOrange
+                      : AppColors.of(context).primaryText,
                 ),
                 side: BorderSide(
-                  color: isSelected ? AppColors.primaryOrange : AppColors.border,
+                  color: isSelected
+                      ? AppColors.primaryOrange
+                      : AppColors.of(context).border,
                 ),
                 onSelected: (sel) {
                   if (sel) setState(() => _selectedAdcPin = pin);

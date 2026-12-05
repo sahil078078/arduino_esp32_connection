@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
-import '../../constants/constant.dart';
+import '../../theme/app_colors.dart';
 
 class CustomBackBtn<T> extends StatelessWidget {
-  const CustomBackBtn({super.key, this.onTap, this.result, this.iconColor, this.bgColor});
+  const CustomBackBtn({
+    super.key,
+    this.onTap,
+    this.result,
+    this.iconColor,
+    this.bgColor,
+  });
   final GestureTapCallback? onTap;
   final T? result;
   final Color? iconColor;
@@ -10,6 +16,7 @@ class CustomBackBtn<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     return Center(
       child: InkWell(
         onTap: onTap, //?? () => backScreen(result: result),
@@ -20,12 +27,12 @@ class CustomBackBtn<T> extends StatelessWidget {
           padding: const EdgeInsets.all(5),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            color: bgColor ?? Constants.instance.white,
+            color: bgColor ?? palette.cardBackground,
           ),
           child: Center(
             child: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: iconColor ?? Constants.instance.black,
+              color: iconColor ?? palette.primaryText,
               size: 15,
             ),
           ),

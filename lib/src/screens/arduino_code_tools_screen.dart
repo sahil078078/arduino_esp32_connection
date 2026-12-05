@@ -2,15 +2,18 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import '../services/arduino_usb_service.dart';
 import '../commons/btn/custom_back_btn.dart';
 import '../commons/btn/custom_btn.dart';
 import '../commons/custom_drop_down_btn.dart';
 import '../models/arduino_workbench_model.dart';
+import '../models/board_model.dart';
+import '../providers/bluetooth_provider.dart';
 import '../services/arduino_local_compiler.dart';
 import '../theme/app_colors.dart';
+import '../widgets/arduino_board_picker.dart';
 
 typedef ArduinoUsbScan = ({
   List<ArduinoUsbDevice> devices,
@@ -81,8 +84,6 @@ class _ArduinoCodeToolsScreenState extends State<ArduinoCodeToolsScreen>
   ArduinoCompilerStatus? _compilerStatus;
   String? _compilerMessage;
   bool _preparing = false;
-  bool _installingTermux = false;
-  bool _checkingTermux = false;
   int _statusRequest = 0;
 
   @override
@@ -100,63 +101,8 @@ class _ArduinoCodeToolsScreenState extends State<ArduinoCodeToolsScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed &&
-        !_preparing &&
-        !_installingTermux) {
+    if (state == AppLifecycleState.resumed && !_preparing) {
       unawaited(_refreshCompiler());
-    }
-  }
-
-  Future<void> _installTermux() async {
-    if (_installingTermux || _checkingTermux) return;
-    setState(() {
-      _installingTermux = true;
-      _compilerMessage = null;
-    });
-    try {
-      final installed = await widget.compiler.installTermux();
-      await _refreshCompiler();
-      if (mounted && _compilerStatus == ArduinoCompilerStatus.termuxMissing) {
-        setState(() {
-          _compilerMessage = installed
-              ? 'Android reported a completed install. Tap Check again to refresh.'
-              : 'Installation is incomplete. If you installed Termux separately, tap Check again.';
-        });
-      }
-    } catch (error) {
-      if (mounted) setState(() => _compilerMessage = '$error');
-    } finally {
-      if (mounted) setState(() => _installingTermux = false);
-    }
-  }
-
-  Future<void> _checkTermux() async {
-    setState(() {
-      _checkingTermux = true;
-      _compilerMessage = null;
-    });
-    await _refreshCompiler();
-    if (mounted) setState(() => _checkingTermux = false);
-  }
-
-  Future<void> _openTermuxWithSetupCommand() async {
-    try {
-      await Clipboard.setData(
-        const ClipboardData(text: ArduinoLocalCompiler.termuxSetupCommand),
-      );
-      if (!mounted) return;
-      setState(
-        () => _compilerMessage =
-            'When the Termux prompt appears, long-press, tap Paste, and press Enter. Then return here.',
-      );
-      if (!await widget.compiler.openTermux() && mounted) {
-        setState(
-          () => _compilerMessage =
-              'Open Termux from your app list and paste the copied command.',
-        );
-      }
-    } catch (error) {
-      if (mounted) setState(() => _compilerMessage = '$error');
     }
   }
 
@@ -175,7 +121,7 @@ class _ArduinoCodeToolsScreenState extends State<ArduinoCodeToolsScreen>
   }
 
   void _changeTarget(ArduinoUsbTarget target) {
-    final boardChanged = _target.board != target.board;
+    final boardChanged = _target.board?.fqbn != target.board?.fqbn;
     setState(() {
       _target = target;
       if (boardChanged) {
@@ -260,12 +206,58 @@ class _ArduinoCodeToolsScreenState extends State<ArduinoCodeToolsScreen>
     height: 42,
     radius: 9,
     borderWidth: 1,
-    bgColor: primary ? AppColors.primaryOrange : AppColors.cardBackground,
-    borderColor: primary ? AppColors.primaryOrange : AppColors.border,
+    bgColor: primary
+        ? AppColors.primaryOrange
+        : AppColors.of(context).cardBackground,
+    borderColor: primary
+        ? AppColors.primaryOrange
+        : AppColors.of(context).border,
     style: Theme.of(context).textTheme.labelLarge?.copyWith(
-      color: primary ? Colors.white : AppColors.primaryText,
+      color: primary ? Colors.white : AppColors.of(context).primaryText,
     ),
   );
+
+  Future<void> _pickBoard() async {
+    final chosen = await ArduinoBoardPicker.show(context, _target.board);
+    if (!mounted || chosen == null || identical(chosen, _target.board)) return;
+    _changeTarget((
+      board: chosen,
+      deviceId: _target.deviceId,
+      baud: arduinoDefaultBaud(chosen.fqbn),
+      oldNano: _target.oldNano,
+    ));
+  }
+
+  Widget _boardOption(ArduinoBoard board, MapEntry<String, JsonObject> menu) {
+    final choices = Map<String, String>.from(menu.value['choices'] as Map);
+    return CustomDropdownBtn<String>(
+      label: menu.value['label'] as String,
+      value: board.options[menu.key] ?? '',
+      isExpanded: true,
+      items: [
+        const DropdownMenuItem(value: '', child: Text('Board default')),
+        for (final choice in choices.entries)
+          DropdownMenuItem(value: choice.key, child: Text(choice.value)),
+      ],
+      onChanged: _preparing
+          ? null
+          : (value) {
+              if (value == null) return;
+              final options = {...board.options};
+              if (value.isEmpty) {
+                options.remove(menu.key);
+              } else {
+                options[menu.key] = value;
+              }
+              _changeTarget((
+                board: board.withOptions(options),
+                deviceId: _target.deviceId,
+                baud: _target.baud,
+                oldNano: menu.key == 'cpu' ? false : _target.oldNano,
+              ));
+            },
+    );
+  }
 
   Widget _boardSection() => ValueListenableBuilder<ArduinoUsbScan>(
     valueListenable: widget.scan,
@@ -277,28 +269,38 @@ class _ArduinoCodeToolsScreenState extends State<ArduinoCodeToolsScreen>
                 .where((device) => device.id == _target.deviceId)
                 .firstOrNull;
       return _section('Board & USB', [
-        CustomDropdownBtn<ArduinoBoard>(
-          label: 'Board model',
-          hintText: 'Choose your board',
-          value: _target.board,
-          isExpanded: true,
-          items: [
-            for (final board in ArduinoBoard.usbProfiles)
-              DropdownMenuItem(value: board, child: Text(board.name)),
-          ],
-          onChanged: _preparing
-              ? null
-              : (board) {
-                  if (board == null) return;
-                  _changeTarget((
-                    board: board,
-                    deviceId: _target.deviceId,
-                    baud: arduinoDefaultBaud(board.fqbn),
-                    oldNano: _target.oldNano,
-                  ));
-                },
+        _button(
+          _target.board?.name ?? 'Choose a board',
+          _preparing ? null : _pickBoard,
         ),
-        if (_target.board?.fqbn == 'arduino:avr:nano')
+        if (_target.board case final board?) ...[
+          Text(
+            board.supportsUsb
+                ? 'Direct USB upload available'
+                : 'Compile and save a firmware ZIP for this board',
+          ),
+          if (MicrocontrollerBoard.forFqbn(board.fqbn) case final profile?)
+            if (context.watch<BluetoothProvider?>() case final controller?)
+              if (profile.type != controller.selectedBoard.type)
+                _button(
+                  'Use ${profile.shortName} GPIO profile',
+                  () => controller.setBoard(profile.type),
+                ),
+          if (board.menus.isNotEmpty)
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: const Text('Board options'),
+              children: [
+                for (final menu in board.menus.entries)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: _boardOption(board, menu),
+                  ),
+              ],
+            ),
+        ],
+        if (_target.board?.fqbn == 'arduino:avr:nano' &&
+            _target.board?.menus.containsKey('cpu') != true)
           CustomDropdownBtn<bool>(
             label: 'Nano bootloader',
             value: _target.oldNano,
@@ -349,7 +351,10 @@ class _ArduinoCodeToolsScreenState extends State<ArduinoCodeToolsScreen>
         if (!widget.usbSupported)
           const Text('Direct USB requires Android with USB OTG support.')
         else if (scan.error != null)
-          Text(scan.error!, style: const TextStyle(color: AppColors.errorRed))
+          Text(
+            scan.error!,
+            style: TextStyle(color: AppColors.of(context).errorRed),
+          )
         else if (devices.isEmpty && !scan.scanning)
           const Text(
             'Plug in your board with a USB data cable and enable OTG if your phone requires it.',
@@ -396,47 +401,23 @@ class _ArduinoCodeToolsScreenState extends State<ArduinoCodeToolsScreen>
 
   Widget _compilerSection() {
     final status = _compilerStatus;
-    final termuxInstalled =
-        status == ArduinoCompilerStatus.ready ||
-        status == ArduinoCompilerStatus.permissionRequired ||
-        status == ArduinoCompilerStatus.setupRequired;
     final description = switch (status) {
       ArduinoCompilerStatus.ready =>
         _target.board == null
             ? 'Select a board to check its compiler.'
-            : 'Ready to verify on this phone.',
-      ArduinoCompilerStatus.termuxMissing =>
-        'Download Termux here. Android will ask you to confirm the installation.',
-      ArduinoCompilerStatus.permissionRequired =>
-        'Open Termux and run the copied setup command once. Then return here and tap Set up compiler.',
+            : _target.board!.supportsUsb
+            ? 'Ready to verify and upload over USB.'
+            : 'Ready to verify and save firmware.',
       ArduinoCompilerStatus.setupRequired =>
-        'Install the toolchain for the selected board. The first download requires internet and storage space.',
+        'Download the selected board toolchain once. Then verify and upload offline.',
       ArduinoCompilerStatus.unsupported =>
-        'On-device builds require a supported 64-bit Android device.',
-      null => 'Checking the on-device compiler…',
+        'On-device builds require 64-bit Android 8 or newer.',
+      null => 'Checking the on-device compiler?',
     };
     return _section('On-device compiler', [
-      if (termuxInstalled)
-        Row(
-          children: [
-            const Icon(
-              Icons.check_circle_outline,
-              color: AppColors.primaryOrange,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'Termux already installed',
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-            ),
-          ],
-        ),
       Text(
-        _installingTermux
-            ? 'Waiting for Android or downloading Termux (109 MiB)…'
-            : _preparing
-            ? 'Preparing ${_target.board!.name} on this phone…'
+        _preparing
+            ? 'Installing the ${_target.board!.name} toolchain. Keep the app open while the download finishes.'
             : description,
       ),
       if (_compilerMessage != null)
@@ -446,27 +427,7 @@ class _ArduinoCodeToolsScreenState extends State<ArduinoCodeToolsScreen>
             child: SelectableText(_compilerMessage!),
           ),
         ),
-      if (status == ArduinoCompilerStatus.termuxMissing)
-        _button(
-          'Download & install Termux',
-          _installingTermux || _checkingTermux ? null : _installTermux,
-          primary: true,
-          loading: _installingTermux,
-        ),
-      if (status == ArduinoCompilerStatus.termuxMissing)
-        _button(
-          'Already installed? Check again',
-          _installingTermux || _checkingTermux ? null : _checkTermux,
-          loading: _checkingTermux,
-        ),
-      if (status == ArduinoCompilerStatus.permissionRequired ||
-          status == ArduinoCompilerStatus.setupRequired)
-        _button(
-          'Copy command & open Termux',
-          _preparing ? null : _openTermuxWithSetupCommand,
-        ),
-      if (status == ArduinoCompilerStatus.permissionRequired ||
-          status == ArduinoCompilerStatus.setupRequired)
+      if (status == ArduinoCompilerStatus.setupRequired)
         _button(
           'Set up compiler',
           _target.board == null || _preparing ? null : _prepareCompiler,
